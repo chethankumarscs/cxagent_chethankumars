@@ -2,26 +2,19 @@
 
 The repository is already initialised with one commit on `main`. Four steps.
 
-## 1. Make the commit yours
+## 1. Create the repository on GitHub
 
-I committed as `Chethan Kumar S <ck@users.noreply.github.com>` so the history is not
-empty. Replace it with your real identity:
-
-```bash
-git config user.name "Chethan Kumar S"
-git config user.email "your-real-email@example.com"
-git commit --amend --reset-author --no-edit
-```
-
-If you would rather not expose your email publicly, use the GitHub noreply address from
-Settings, Emails, which looks like `12345678+username@users.noreply.github.com`.
-
-## 2. Create the repository on GitHub
+Authorship is already set to `Chethan Kumar S <363839231+chethankumarscs@users.noreply.github.com>`
+on both commits, and the same identity is set in the repository config, so anything you
+commit next carries it too. Nothing to change.
 
 Create it **empty**, with no README, no .gitignore and no licence, since this repository
 already has all three. Suggested name: `ck-csos` or `cx-agent-os`.
 
-## 3. Push
+Because the noreply address is used, GitHub will link both commits to your profile and the
+contribution graph without publishing a personal email anywhere.
+
+## 2. Push
 
 ```bash
 git remote add origin git@github.com:chethankumarscs/ck-csos.git
@@ -35,7 +28,7 @@ git remote add origin https://github.com/chethankumarscs/ck-csos.git
 git push -u origin main
 ```
 
-## 4. Tag the release
+## 3. Tag the release
 
 ```bash
 git tag -a v1.1.0 -m "CK-CSOS 1.1.0"
