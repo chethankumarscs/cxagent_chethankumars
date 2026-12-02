@@ -1,0 +1,39 @@
+services:
+  cxagent:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"   # bound to localhost. Put a real gateway in front for anything else.
+    env_file:
+      - .env
+    volumes:
+      - cxagent-data:/app/data
+      - ./config:/app/config:ro
+      - ./knowledge:/app/knowledge:ro
+      - ./playbooks:/app/playbooks:ro
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    read_only: false
+    mem_limit: 2g
+
+  # Optional: Postgres with pgvector for production scale retrieval.
+  # Point the store at it and replace the Python cosine path in rag/store.py.
+  # postgres:
+  #   image: pgvector/pgvector:pg16
+  #   environment:
+  #     POSTGRES_PASSWORD_FILE: /run/secrets/pg_password
+  #     POSTGRES_DB: cxagent
+  #   volumes:
+  #     - pgdata:/var/lib/postgresql/data
+  #     - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+
+  # Optional: local model serving, for full data residency at zero marginal cost.
+  # ollama:
+  #   image: ollama/ollama:latest
+  #   volumes: [ollama:/root/.ollama]
+  #   ports: ["127.0.0.1:11434:11434"]
+
+volumes:
+  cxagent-data:
+  # pgdata:
+  # ollama:

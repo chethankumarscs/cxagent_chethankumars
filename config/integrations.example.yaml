@@ -1,0 +1,243 @@
+# Integration configuration. Copy to integrations.yaml.
+# Secrets are referenced by env var name only. The loader refuses literal secret values.
+
+defaults:
+  timeout_seconds: 30
+  max_retries: 3
+  backoff: exponential_jitter
+  rate_limit_strategy: respect_retry_after
+  page_size: 200
+  sync_mode: incremental          # full | incremental
+  write_requires_approval: true
+
+connectors:
+
+  salesforce:
+    kind: crm
+    enabled: false
+    auth: {type: oauth2, client_id_env: SF_CLIENT_ID, client_secret_env: SF_CLIENT_SECRET, refresh_token_env: SF_REFRESH_TOKEN}
+    instance_url_env: SF_INSTANCE_URL
+    api_version: "v61.0"
+    scopes: [api, refresh_token]
+    objects: [Account, Contact, Opportunity, Case, Task, Event]
+    field_map:
+      account.id: Id
+      account.name: Name
+      account.arr: Annual_Recurring_Revenue__c
+      account.segment: Customer_Segment__c
+      account.renewal_date: Renewal_Date__c
+      contact.role: Title
+    sync: {cadence: "*/30 * * * *", direction: read_mostly}
+
+  hubspot:
+    kind: crm
+    enabled: false
+    auth: {type: private_app_token, token_env: HUBSPOT_TOKEN}
+    objects: [companies, contacts, deals, tickets]
+    sync: {cadence: "0 * * * *", direction: read_mostly}
+
+  zoho_crm:
+    kind: crm
+    enabled: false
+    auth: {type: oauth2, client_id_env: ZOHO_CLIENT_ID, client_secret_env: ZOHO_CLIENT_SECRET, refresh_token_env: ZOHO_REFRESH_TOKEN}
+    dc: in                        # Zoho data centre, matters for data residency
+    objects: [Accounts, Contacts, Deals, Cases]
+
+  dynamics365:
+    kind: crm
+    enabled: false
+    auth: {type: oauth2_client_credentials, tenant_env: MS_TENANT_ID, client_id_env: MS_CLIENT_ID, client_secret_env: MS_CLIENT_SECRET}
+    resource_env: DYNAMICS_RESOURCE_URL
+
+  gainsight:
+    kind: customer_success
+    enabled: false
+    auth: {type: api_key, key_env: GAINSIGHT_API_KEY}
+    objects: [company, person, cta, timeline, scorecard, success_plan]
+    notes: Health scores may already exist here. Reconcile, do not duplicate.
+
+  churnzero:
+    kind: customer_success
+    enabled: false
+    auth: {type: api_key, key_env: CHURNZERO_API_KEY}
+
+  vitally:
+    kind: customer_success
+    enabled: false
+    auth: {type: api_key, key_env: VITALLY_API_KEY}
+
+  planhat:
+    kind: customer_success
+    enabled: false
+    auth: {type: api_key, key_env: PLANHAT_API_KEY}
+
+  zendesk:
+    kind: support
+    enabled: false
+    auth: {type: api_token, email_env: ZENDESK_EMAIL, token_env: ZENDESK_TOKEN}
+    subdomain_env: ZENDESK_SUBDOMAIN
+    objects: [tickets, users, organizations, satisfaction_ratings]
+    write_actions: [add_internal_note, add_public_comment]
+    public_comment_requires_approval: true
+
+  intercom:
+    kind: support
+    enabled: false
+    auth: {type: bearer, token_env: INTERCOM_TOKEN}
+
+  freshdesk:
+    kind: support
+    enabled: false
+    auth: {type: api_key, key_env: FRESHDESK_API_KEY}
+    domain_env: FRESHDESK_DOMAIN
+
+  servicenow:
+    kind: support
+    enabled: false
+    auth: {type: basic, user_env: SNOW_USER, password_env: SNOW_PASSWORD}
+    instance_env: SNOW_INSTANCE
+
+  slack:
+    kind: communication
+    enabled: false
+    auth: {type: oauth2_bot, token_env: SLACK_BOT_TOKEN}
+    scopes: [channels:history, channels:read, chat:write, users:read]
+    channel_allowlist: ["#cs-internal", "#cs-alerts"]
+    shared_channel_posts_require_approval: true
+
+  microsoft_teams:
+    kind: communication
+    enabled: false
+    auth: {type: oauth2_client_credentials, tenant_env: MS_TENANT_ID, client_id_env: MS_CLIENT_ID, client_secret_env: MS_CLIENT_SECRET}
+    scopes: [ChannelMessage.Read.All, Chat.ReadWrite]
+
+  gmail:
+    kind: email
+    enabled: false
+    auth: {type: oauth2, client_id_env: GOOGLE_CLIENT_ID, client_secret_env: GOOGLE_CLIENT_SECRET, refresh_token_env: GOOGLE_REFRESH_TOKEN}
+    scopes: [gmail.readonly, gmail.compose]
+    send_requires_approval: true
+    note: Request gmail.compose, not gmail.send, so drafts land in the human's drafts folder.
+
+  outlook:
+    kind: email
+    enabled: false
+    auth: {type: oauth2, tenant_env: MS_TENANT_ID, client_id_env: MS_CLIENT_ID, client_secret_env: MS_CLIENT_SECRET}
+    scopes: [Mail.Read, Mail.ReadWrite, Calendars.Read]
+    send_requires_approval: true
+
+  zoom:
+    kind: meetings
+    enabled: false
+    auth: {type: server_to_server_oauth, account_env: ZOOM_ACCOUNT_ID, client_id_env: ZOOM_CLIENT_ID, client_secret_env: ZOOM_CLIENT_SECRET}
+    objects: [meetings, recordings, transcripts]
+    consent_required: true
+    note: Recording and transcript access requires participant consent. Verify local law.
+
+  google_meet:
+    kind: meetings
+    enabled: false
+    auth: {type: oauth2, client_id_env: GOOGLE_CLIENT_ID, client_secret_env: GOOGLE_CLIENT_SECRET, refresh_token_env: GOOGLE_REFRESH_TOKEN}
+
+  notion:
+    kind: documentation
+    enabled: false
+    auth: {type: bearer, token_env: NOTION_TOKEN}
+
+  confluence:
+    kind: documentation
+    enabled: false
+    auth: {type: basic, user_env: ATLASSIAN_EMAIL, password_env: ATLASSIAN_API_TOKEN}
+    base_url_env: CONFLUENCE_BASE_URL
+
+  sharepoint:
+    kind: documentation
+    enabled: false
+    auth: {type: oauth2_client_credentials, tenant_env: MS_TENANT_ID, client_id_env: MS_CLIENT_ID, client_secret_env: MS_CLIENT_SECRET}
+
+  google_drive:
+    kind: documentation
+    enabled: false
+    auth: {type: oauth2, client_id_env: GOOGLE_CLIENT_ID, client_secret_env: GOOGLE_CLIENT_SECRET, refresh_token_env: GOOGLE_REFRESH_TOKEN}
+    scopes: [drive.readonly]
+
+  jira:
+    kind: project
+    enabled: false
+    auth: {type: basic, user_env: ATLASSIAN_EMAIL, password_env: ATLASSIAN_API_TOKEN}
+    base_url_env: JIRA_BASE_URL
+    projects: []
+
+  asana:
+    kind: project
+    enabled: false
+    auth: {type: bearer, token_env: ASANA_TOKEN}
+
+  linear:
+    kind: project
+    enabled: false
+    auth: {type: api_key, key_env: LINEAR_API_KEY}
+
+  monday:
+    kind: project
+    enabled: false
+    auth: {type: api_key, key_env: MONDAY_API_KEY}
+
+  mixpanel:
+    kind: product_analytics
+    enabled: false
+    auth: {type: service_account, user_env: MIXPANEL_SA_USER, password_env: MIXPANEL_SA_SECRET}
+    project_id_env: MIXPANEL_PROJECT_ID
+
+  amplitude:
+    kind: product_analytics
+    enabled: false
+    auth: {type: api_key, key_env: AMPLITUDE_API_KEY, secret_env: AMPLITUDE_SECRET_KEY}
+
+  pendo:
+    kind: product_analytics
+    enabled: false
+    auth: {type: api_key, key_env: PENDO_API_KEY}
+
+  stripe:
+    kind: billing
+    enabled: false
+    auth: {type: api_key, key_env: STRIPE_API_KEY}
+    read_only: true
+    note: Use a restricted read only key. Billing writes are out of scope by policy.
+
+  chargebee:
+    kind: billing
+    enabled: false
+    auth: {type: api_key, key_env: CHARGEBEE_API_KEY}
+    site_env: CHARGEBEE_SITE
+    read_only: true
+
+  paddle:
+    kind: billing
+    enabled: false
+    auth: {type: bearer, token_env: PADDLE_API_KEY}
+    read_only: true
+
+  warehouse:
+    kind: database
+    enabled: false
+    auth: {type: dsn, dsn_env: WAREHOUSE_DSN}
+    read_only: true
+    allowed_schemas: [analytics, product_usage]
+    max_rows: 50000
+
+  csv_local:
+    kind: file
+    enabled: true
+    path: ./data/samples
+    note: Offline sample connector used by the demo and the test suite.
+
+  generic_rest:
+    kind: custom
+    enabled: false
+    base_url_env: CUSTOM_API_BASE_URL
+    auth: {type: bearer, token_env: CUSTOM_API_TOKEN}
+    endpoints:
+      list_accounts: {method: GET, path: /accounts, paginate: cursor}
+      get_account: {method: GET, path: "/accounts/{id}"}

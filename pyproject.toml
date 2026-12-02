@@ -1,0 +1,63 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cx-agent-os"
+version = "1.1.0"
+description = "An open framework for building intelligent B2B Customer Experience Agents"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+keywords = ["customer-success", "ai-agent", "rag", "mcp", "b2b-saas", "customer-experience"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Customer Service",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+]
+
+# The core runs on the standard library. PyYAML is the only base dependency, and only
+# because configuration is more readable as YAML than as JSON.
+dependencies = ["PyYAML>=6.0"]
+
+[project.optional-dependencies]
+api = ["fastapi>=0.110", "uvicorn>=0.27"]
+documents = ["pypdf>=4.0", "python-docx>=1.1"]
+postgres = ["psycopg[binary]>=3.1", "pgvector>=0.2"]
+keyring = ["keyring>=24.0"]
+dev = ["pytest>=8.0", "ruff>=0.4"]
+all = ["cx-agent-os[api,documents,postgres,keyring]"]
+
+[project.scripts]
+cxagent = "cxagent.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+cxagent = ["py.typed"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "UP", "B", "S", "C4", "PERF"]
+# S101 assert: the test suite is assertion based.
+# E501 line length: handled by line-length above, not worth double reporting.
+# S603/S607 subprocess: the MCP stdio client spawns a configured server by design.
+# S311 random: used for retry jitter, never for anything security relevant.
+# N818: BudgetExceeded, NoProviderAvailable and ApprovalRequired read better as conditions
+#       than as "...Error". Renaming them would be churn for a naming convention.
+# PERF401: several collection loops carry conditions and comments. Readability wins.
+ignore = ["S101", "E501", "S603", "S607", "S311", "PERF203", "PERF401", "B008", "N818", "N814"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S105", "S106", "N802"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "tests"]

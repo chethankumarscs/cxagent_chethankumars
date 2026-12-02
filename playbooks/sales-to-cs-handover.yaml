@@ -1,0 +1,32 @@
+id: sales-to-cs-handover
+name: Sales to CS handover
+objective: Transfer complete understanding of a new customer from sales to CS, with every gap named rather than discovered later.
+triggers: [contract_signed, new_account_created]
+entry_criteria: [order form signed, account record exists]
+exit_criteria: [six handover questions answered, risks logged, kickoff scheduled]
+guidance: |
+  A handover is complete only when CS can answer all six questions without asking sales
+  again. Any unanswered question is a risk item with an owner, not an inconvenience to
+  work around. Pay particular attention to anything promised verbally during the sales
+  cycle, because that is what the customer will hold you to and it is never in the contract.
+  Capture the implicit success definition: the thing the buyer expects that nobody wrote down.
+steps:
+  - tool: get_account
+    why: establish what the record already contains
+  - tool: search_knowledge
+    arguments: {query: "sales notes, discovery, business case, promises, competitive evaluation", doc_type: crm_note}
+    why: recover what was said during the sales cycle
+  - tool: map_stakeholders
+    why: identify who signed, who championed and who was absent
+  - tool: measure_value_realisation
+    why: confirm whether success criteria and a baseline exist at all
+  - tool: detect_risk_signals
+    why: surface anything already visible on day one
+  - tool: create_action_plan
+    arguments: {objective: "Close handover gaps and run kickoff", horizon_days: 14}
+    why: convert gaps into dated owned actions
+escalate_if:
+  - no documented success criteria and the account is strategic
+  - commitments were made that delivery has not confirmed it can meet
+  - the economic buyer cannot be identified
+measure: [time to kickoff, handover gaps closed within 14 days, time to first value]

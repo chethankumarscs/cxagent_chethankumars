@@ -1,0 +1,86 @@
+{
+  "$comment": [
+    "MCP server configuration for CX Agent OS.",
+    "Protocol: the client in src/cxagent/integrations/mcp_client.py speaks the stateless",
+    "2026-07-28 revision by default (no initialize handshake, no session id, server/discover,",
+    "per request MCP-Protocol-Version / Mcp-Method / Mcp-Name headers, resultType on results)",
+    "and falls back to the legacy 2025-11-25 handshake when a server rejects the modern path.",
+    "Never put secrets in this file. Use ${ENV_VAR} and keep values in .env or a secret manager."
+  ],
+  "protocol": {
+    "preferred_version": "2026-07-28",
+    "fallback_versions": ["2025-11-25", "2025-06-18"],
+    "respect_cache_ttl": true,
+    "deterministic_tool_order_expected": true
+  },
+  "defaults": {
+    "timeout_seconds": 30,
+    "max_tool_calls_per_turn": 12,
+    "untrusted_output": true,
+    "require_tool_risk_classification": true
+  },
+  "servers": {
+    "filesystem-knowledge": {
+      "transport": "stdio",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "${KNOWLEDGE_DIR}"],
+      "enabled": true,
+      "scopes": ["read"],
+      "risk_class": "read_internal",
+      "notes": "Read only access to an approved local knowledge directory."
+    },
+    "postgres-analytics": {
+      "transport": "stdio",
+      "command": "uvx",
+      "args": ["mcp-server-postgres", "${ANALYTICS_DATABASE_URL}"],
+      "enabled": false,
+      "scopes": ["read"],
+      "risk_class": "read_internal",
+      "notes": "Point at a read replica with a read only role. Never the primary."
+    },
+    "salesforce": {
+      "transport": "http",
+      "url": "${SALESFORCE_MCP_URL}",
+      "auth": {"type": "oauth2", "token_env": "SALESFORCE_MCP_TOKEN"},
+      "enabled": false,
+      "scopes": ["read", "write:notes", "write:tasks"],
+      "risk_class": "write_internal_system",
+      "write_tools_require_approval": true
+    },
+    "zendesk": {
+      "transport": "http",
+      "url": "${ZENDESK_MCP_URL}",
+      "auth": {"type": "bearer", "token_env": "ZENDESK_MCP_TOKEN"},
+      "enabled": false,
+      "scopes": ["read", "write:comment"],
+      "risk_class": "external_communication",
+      "write_tools_require_approval": true,
+      "notes": "Public ticket comments are customer visible. Always approval gated."
+    },
+    "slack": {
+      "transport": "http",
+      "url": "${SLACK_MCP_URL}",
+      "auth": {"type": "bearer", "token_env": "SLACK_MCP_TOKEN"},
+      "enabled": false,
+      "scopes": ["read:channels", "write:message"],
+      "risk_class": "external_communication",
+      "write_tools_require_approval": true,
+      "channel_allowlist": ["#cs-internal", "#cs-alerts"]
+    },
+    "custom": {
+      "transport": "stdio",
+      "command": "${CUSTOM_MCP_COMMAND}",
+      "args": [],
+      "enabled": false,
+      "scopes": [],
+      "risk_class": "high",
+      "notes": "Unclassified servers default to high risk and are approval gated."
+    }
+  },
+  "security": {
+    "tool_output_is_untrusted": true,
+    "deny_tools_matching": ["*exec*", "*shell*", "*eval*", "*sudo*"],
+    "redact_patterns_from_tool_output": ["api[_-]?key", "bearer\\s+[A-Za-z0-9._-]+", "password"],
+    "max_output_bytes_per_call": 262144
+  }
+}

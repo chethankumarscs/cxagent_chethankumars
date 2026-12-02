@@ -1,0 +1,30 @@
+id: offboarding
+name: Offboarding and clean exit
+objective: End the relationship in a way that protects your reputation and leaves the door open.
+triggers: [notice_given, renewal declined, end of term confirmed]
+entry_criteria: [departure confirmed and the save play is concluded or declined]
+exit_criteria: [data returned, access closed, post mortem written, individual relationships retained]
+guidance: |
+  A customer who leaves cleanly is a future customer and a current reference for your
+  integrity. Honour the notice terms exactly, return data in a usable format without
+  friction, and do not use access or data as leverage. Conduct the exit interview with
+  someone who was not the account owner, or you get politeness instead of truth. Keep the
+  relationship with the individuals: people move, and roughly one in five well handled
+  departures comes back or recommends you elsewhere.
+steps:
+  - tool: get_account
+    why: contractual exit obligations and timeline
+  - tool: search_knowledge
+    arguments: {query: "termination, data return, transition assistance, notice, wind down", doc_type: contract}
+    why: meet the obligations exactly
+  - tool: recall_account_history
+    why: assemble the timeline for an honest post mortem
+  - tool: map_stakeholders
+    why: identify the individuals worth staying in contact with
+  - tool: create_action_plan
+    arguments: {objective: "Clean exit, data return and post mortem", horizon_days: 45}
+    why: offboarding failures are usually omissions, so make them explicit
+escalate_if:
+  - a dispute exists over data, fees or contractual obligations
+  - the departure is caused by a failure that affects other accounts
+measure: [obligations met on time, post mortem completed within 30 days, relationship retained]

@@ -1,0 +1,34 @@
+id: onboarding-recovery
+name: Stalled onboarding recovery
+objective: Restart an onboarding that has stalled, by replacing the plan rather than extending it.
+triggers: [onboarding_status in (stalled, incomplete), days_since_contract_start > 45 without first value]
+entry_criteria: [production not live, or live with no real users in a real workflow]
+exit_criteria: [first value event achieved by real users, new plan agreed in writing]
+guidance: |
+  Extending a failed plan repeats it more slowly. Replace it. Reduce scope to the smallest
+  thing that delivers a real outcome for one real team, and deliver that before anything
+  else. Run the assessment jointly with the customer in the room: unilateral replanning
+  signals that you still do not understand why it stalled. Time to first value is the
+  strongest predictor of first year retention, so this is a retention intervention, not a
+  project management one.
+steps:
+  - tool: get_account
+    why: current state and contract timeline
+  - tool: search_knowledge
+    arguments: {query: "implementation plan, blockers, dependencies, go live criteria, kickoff"}
+    why: find what was agreed and where it stopped
+  - tool: detect_risk_signals
+    why: separate onboarding failure from its consequences
+  - tool: map_stakeholders
+    why: identify whether this is a resourcing problem or a sponsorship problem
+  - tool: create_action_plan
+    arguments: {objective: "Reduced scope path to first value", horizon_days: 30}
+    why: a new plan, not an extended one
+  - tool: draft_email
+    arguments: {purpose: "Propose a joint replan session and a reduced scope first milestone", tone: direct}
+    why: open the conversation with a proposal, not an apology
+escalate_if:
+  - stalled on a customer side dependency for more than 30 days
+  - the original business case is no longer supported by anyone at the customer
+  - strategic account with no first value at 90 days
+measure: [days to first value from replan, scope delivered, health score at 30 days post live]

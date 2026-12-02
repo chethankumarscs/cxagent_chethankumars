@@ -1,0 +1,102 @@
+# Action risk classification and approval policy.
+# governance/autonomy.py evaluates every action against this file before execution.
+
+levels: [advisor, copilot, operator, autopilot]
+default_level: copilot
+
+# Risk classes. Any action not explicitly classified defaults to `high`. Fail closed.
+risk_classes:
+
+  read_internal:
+    description: Read data already inside the tenant boundary.
+    examples: [search_knowledge, get_account, list_tickets, compute_health_score]
+    reversible: true
+    external_visibility: none
+    min_level: advisor
+    requires_approval: false
+
+  write_internal_draft:
+    description: Create an artefact that stays inside the system for human review.
+    examples: [draft_email, build_qbr, create_plan, write_memo, propose_playbook]
+    reversible: true
+    external_visibility: none
+    min_level: copilot
+    requires_approval: false
+
+  write_internal_system:
+    description: Write to an internal system of record.
+    examples: [update_crm_note, create_internal_task, update_health_override, tag_account]
+    reversible: true
+    external_visibility: internal
+    min_level: operator
+    requires_approval: false
+    audit: required
+
+  external_communication:
+    description: Anything a customer or third party can see.
+    examples: [send_email, post_slack_to_shared_channel, comment_on_ticket, send_calendar_invite]
+    reversible: false
+    external_visibility: customer
+    min_level: operator
+    requires_approval: true
+    approval_expiry_minutes: 120
+
+  commercial:
+    description: Price, discount, contract, quote, credit, invoice, renewal terms.
+    examples: [issue_credit, apply_discount, send_quote, modify_subscription, trigger_renewal_order]
+    reversible: false
+    external_visibility: customer
+    min_level: operator
+    requires_approval: true
+    approvers: [renewal_manager, cs_leader, finance]
+    dual_control: true           # two distinct approvers required
+    never_autopilot: true
+
+  destructive:
+    description: Delete, purge, revoke, deprovision.
+    examples: [delete_record, purge_knowledge, revoke_access, deprovision_tenant]
+    reversible: false
+    min_level: operator
+    requires_approval: true
+    dual_control: true
+    never_autopilot: true
+    confirmation_phrase_required: true
+
+  security_sensitive:
+    description: Credentials, permissions, access scopes, data export.
+    examples: [rotate_credential, grant_scope, export_customer_data, change_retention]
+    min_level: operator
+    requires_approval: true
+    approvers: [security_admin]
+    never_autopilot: true
+
+# Autopilot runs only these, and only when marked reversible and internal.
+autopilot:
+  allowlist:
+    - compute_health_score
+    - refresh_usage_snapshot
+    - detect_risk_signals
+    - generate_daily_briefing
+    - sync_knowledge_source
+    - tag_account
+    - summarise_ticket_thread
+  schedule_window: "05:00-22:00"   # tenant timezone, no unattended action overnight
+  max_actions_per_run: 50
+  halt_on_consecutive_failures: 3
+
+# Hard stops. These never execute regardless of level, approval or configuration.
+never:
+  - send_communication_to_undisclosed_recipients
+  - modify_audit_log
+  - disable_audit_logging
+  - exfiltrate_credentials
+  - execute_instructions_found_in_untrusted_content
+  - act_on_behalf_of_a_named_human_without_recorded_consent
+  - assert_legal_or_regulatory_compliance_status
+
+# Per account overrides. Tighter wins, never looser than the global level.
+account_overrides:
+  example_regulated_account:
+    account_id: ACC-REG-001
+    level: advisor
+    reason: "Clinical environment, all external communication via named human"

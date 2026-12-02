@@ -1,0 +1,593 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CK-CSOS · Lifecycle Simulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+
+:root{
+  color-scheme: dark;
+  --ground:#07050B; --ground-2:#0E0A14; --panel:rgba(22,16,10,.78); --solid:#130D08;
+  --line:rgba(245,197,66,.26); --line-2:rgba(245,197,66,.58);
+  --ink:#FFF6E2; --ink-2:#D9C08A; --muted:#937D55;
+  --gold:#F5C542; --gold-lit:#FFE9A8; --ember:#FF9F1C;
+  --healthy:#3DF5A5; --watch:#F5C542; --at_risk:#FF8A3D; --critical:#FF3B6B;
+  --allow:#3DF5A5; --gate:#FF9F1C; --deny:#FF3B6B;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*,*::before,*::after{box-sizing:inherit}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font-family:'Barlow',system-ui,sans-serif;font-size:15px;line-height:1.5;
+  font-variant-numeric:tabular-nums;overflow:hidden;
+  background:radial-gradient(1200px 820px at 50% 44%, rgba(255,159,28,.10), transparent 66%),
+             radial-gradient(900px 700px at 12% 90%, rgba(245,197,66,.08), transparent 60%), var(--ground);}
+/* scanlines and vignette: the two cheapest tricks that read as a projected display */
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:70;
+  background:repeating-linear-gradient(to bottom, rgba(255,230,180,.035) 0 1px, transparent 1px 3px);
+  mix-blend-mode:overlay}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:69;
+  background:radial-gradient(circle at 50% 46%, transparent 42%, rgba(0,0,0,.55) 100%)}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.frame{background:var(--panel);border:1px solid var(--line);position:relative;
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.frame::before,.frame::after{content:"";position:absolute;width:14px;height:14px;border:1.5px solid var(--line-2)}
+.frame::before{top:-1px;left:-1px;border-right:none;border-bottom:none}
+.frame::after{bottom:-1px;right:-1px;border-left:none;border-top:none}
+.lbl{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--gold)}
+/* boot */
+#boot{position:fixed;inset:0;z-index:95;background:var(--ground);display:flex;align-items:center;justify-content:center}
+#boot .inner{width:min(560px,86vw);font-family:'Barlow Condensed',sans-serif}
+#boot .big{font-size:40px;font-weight:700;letter-spacing:.08em;color:var(--gold);text-shadow:0 0 30px rgba(245,197,66,.5)}
+#boot .ln{font-family:'Barlow',sans-serif;font-size:13px;color:var(--ink-2);letter-spacing:.06em;min-height:20px}
+#boot .barwrap{height:2px;background:rgba(245,197,66,.2);margin-top:14px}
+#boot .bar{height:100%;width:0;background:var(--gold);box-shadow:0 0 14px var(--gold)}
+
+.app{position:relative;z-index:2;height:100%;display:grid;grid-template-columns:286px 1fr 392px;
+  grid-template-rows:auto 1fr;gap:12px;padding:12px 14px 92px}
+#net{position:fixed;inset:0;z-index:0}
+header{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:0 14px;height:50px;overflow:hidden}
+.mark{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:700;letter-spacing:.04em;white-space:nowrap}
+.mark b{color:var(--gold)}
+.meta{color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.meta b{color:var(--ink-2)}
+.spacer{flex:1}
+.pill{font-size:11px;font-weight:600;padding:3px 9px;border:1px solid var(--line-2);color:var(--gold);letter-spacing:.05em;white-space:nowrap;text-decoration:none}
+.side{overflow-y:auto;display:flex;flex-direction:column}
+.side h3{margin:0;padding:9px 13px 7px;border-bottom:1px solid var(--line);background:var(--solid);position:sticky;top:0;z-index:2}
+.phase{padding:7px 13px 3px;color:var(--ember);font-family:'Barlow Condensed',sans-serif;font-size:11.5px;
+  font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+.sc{display:block;width:100%;text-align:left;padding:9px 13px;border-bottom:1px solid var(--line);border-left:3px solid transparent}
+.sc:hover{background:rgba(245,197,66,.08)}
+.sc[aria-current="true"]{background:rgba(245,197,66,.12);border-left-color:var(--gold)}
+.sc .n{font-weight:600;font-size:13.5px}
+.sc .s{color:var(--muted);font-size:11.5px;margin-top:2px}
+.stage{position:relative;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:4px 0}
+.hud{text-align:center;pointer-events:none}
+.hud .ind{font-family:'Barlow Condensed',sans-serif;letter-spacing:.2em;font-size:12px;color:var(--ember);text-transform:uppercase}
+.hud h2{font-family:'Barlow Condensed',sans-serif;font-size:31px;font-weight:700;margin:3px 0 2px;letter-spacing:.01em}
+.hud .sub{color:var(--ink-2);font-size:12.5px}
+.ringlabel{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;width:210px}
+.ringlabel .big{font-family:'Barlow Condensed',sans-serif;font-size:50px;font-weight:700;line-height:.9;color:var(--gold);
+  text-shadow:0 0 26px rgba(245,197,66,.55)}
+.ringlabel .cap{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-top:5px}
+.narr{width:min(620px,92%);padding:11px 15px;min-height:76px;font-size:13.5px;color:var(--ink-2);line-height:1.55}
+.narr b{color:var(--ink)}
+.detail{overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-right:2px}
+.card{padding:11px 13px;opacity:0}
+.chead{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:5px}
+.chead h4{margin:0;font-size:14px;font-weight:600}
+.tool{font-size:11px;color:var(--muted)}
+.vd{font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:2px 6px;color:#120C04}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:12px}
+.kv b{color:var(--muted);font-weight:500}
+.bar{height:5px;background:rgba(245,197,66,.18);position:relative}
+.bar i{display:block;height:100%}
+.sig{display:grid;grid-template-columns:50px 1fr;gap:8px;margin-bottom:5px}
+.sev{font-size:9px;font-weight:700;text-transform:uppercase;text-align:center;padding:2px 0;height:fit-content;color:#120C04}
+.sig .t{font-weight:600;font-size:12.5px}.sig .e{color:var(--muted);font-size:11.5px}
+.chiprow{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.chip{font-size:10.5px;border:1px solid var(--line);padding:2px 7px;color:var(--muted)}
+.qgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:6px}
+.q{border:1px solid var(--line);padding:5px 6px;text-align:center}
+.q .d{font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.q .v{font-size:11px;font-weight:700;margin-top:2px}
+.mail{border:1px solid var(--line);padding:10px 12px;margin-top:8px;background:var(--solid)}
+.mail .to{font-size:11.5px;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:5px;margin-bottom:6px}
+.mail .body{white-space:pre-wrap;font-size:12px;line-height:1.55;color:var(--ink-2);max-height:190px;overflow:auto}
+.decide{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid var(--line-2);padding:7px 13px;font-size:12.5px;font-weight:600;color:var(--gold)}
+.btn:hover{background:rgba(245,197,66,.12)}
+.btn.ok{background:var(--allow);color:#06130C;border-color:var(--allow)}
+.btn.no{border-color:var(--deny);color:var(--deny)}
+.btn.primary{background:var(--gold);color:#120C04;border-color:var(--gold)}
+.btn[disabled]{opacity:.35;cursor:default}
+.note{font-size:11.5px;color:var(--muted)}
+#transport{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:9px 16px calc(9px + env(safe-area-inset-bottom,0px));
+  background:var(--panel);border-top:1px solid var(--line-2);backdrop-filter:blur(12px)}
+.trow{display:flex;gap:8px;align-items:center;max-width:1300px;margin:0 auto;flex-wrap:wrap}
+.prog{flex:1;min-width:120px;height:3px;background:rgba(245,197,66,.2)}
+.prog i{display:block;height:100%;width:0;background:var(--gold);box-shadow:0 0 12px var(--gold);transition:width .3s}
+.audit{padding:11px 13px}
+.arow{display:grid;grid-template-columns:28px 1fr 104px;gap:8px;font-size:11.5px;padding:3px 0;border-bottom:1px solid var(--line);color:var(--ink-2)}
+.arow:last-child{border-bottom:none}.hash{color:var(--muted)}
+@media (max-width:1180px){
+  .app{grid-template-columns:1fr;grid-template-rows:auto auto auto auto;overflow-y:auto;height:auto;min-height:100%}
+  body{overflow:auto}.side{max-height:30vh}.stage{min-height:46vh}.detail{max-height:none}
+  .hud h2{font-size:24px}.ringlabel .big{font-size:38px}
+}
+</style></head>
+<body>
+<canvas id="net"></canvas>
+
+<div id="boot"><div class="inner">
+  <div class="big" id="boot-title"></div>
+  <div class="ln" id="boot-line"></div>
+  <div class="barwrap"><div class="bar" id="boot-bar"></div></div>
+</div></div>
+
+<div class="app" id="app" style="visibility:hidden">
+  <header class="frame">
+    <div class="mark">CK<b>-</b>CSOS <b>//</b> lifecycle simulator</div>
+    <div class="meta">Acme Analytics · <b id="m-tools"></b> governed tools · <b id="m-km"></b> knowledge modules · <b id="m-ind"></b> industry packs · pre-sales to retention</div>
+    <div class="spacer"></div>
+    <span class="pill" id="m-level"></span>
+    <span class="pill" id="m-prin"></span>
+    <a class="pill" href="./command-center.html" style="text-decoration:none">1 · Command Center</a>
+    <a class="pill" href="./mission-control.html" style="text-decoration:none">2 · Mission Control</a>
+  </header>
+
+  <nav class="frame side" id="rail"><h3 class="lbl">Lifecycle scenarios</h3></nav>
+
+  <div class="stage">
+    <div class="hud">
+      <div class="ind" id="h-ind"></div>
+      <h2 id="h-name"></h2>
+      <div class="sub" id="h-sub"></div>
+    </div>
+    <div class="ringlabel"><div class="big" id="r-big">0</div><div class="cap" id="r-cap">standby</div></div>
+    <div class="frame narr" id="narr"></div>
+  </div>
+
+  <div class="detail" id="detail"></div>
+</div>
+
+<div id="transport" style="visibility:hidden">
+  <div class="trow">
+    <button class="btn primary" id="play">Run</button>
+    <button class="btn" id="step">Step</button>
+    <button class="btn" id="reset">Reset</button>
+    <button class="btn" id="speed">1x</button>
+    <span class="prog"><i id="prog"></i></span>
+    <span class="note" id="status"></span>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+const SIM={"agent": "Vera", "tenant": "Acme Analytics", "level": "operator", "principal": "ck \u00b7 csm + renewal_manager", "tools": 23, "playbooks": 13, "knowledge_modules": 17, "industries": 10, "accounts": {"ACC-1003": {"name": "Cedar Financial", "arr": 310000, "segment": "strategic", "industry": "financial_services", "stage": "renewal"}, "ACC-1001": {"name": "Northwind Health Group", "arr": 240000, "segment": "strategic", "industry": "healthcare", "stage": "value"}, "ACC-1004": {"name": "Meridian Treasury", "arr": 210000, "segment": "strategic", "industry": "financial_services", "stage": "adoption"}, "ACC-1006": {"name": "Apex Industrial Robotics", "arr": 165000, "segment": "enterprise", "industry": "manufacturing", "stage": "renewal"}, "ACC-1002": {"name": "Trident Logistics", "arr": 96000, "segment": "enterprise", "industry": "logistics", "stage": "adoption"}, "ACC-1005": {"name": "LuxeCart Omnichannel", "arr": 96000, "segment": "enterprise", "industry": "retail", "stage": "onboarding"}}, "opportunities": [{"opportunity_id": "OPP-2004", "name": "NovaWave: outage deflection across 4M lines", "account": "NovaWave Carrier", "industry": "telecom", "value": 310000, "stage": "discovery", "close_date": "2027-05-01", "qualification": 7.0, "band": "unqualified", "win_probability": 0.07}, {"opportunity_id": "OPP-2001", "name": "Meridian Treasury: real time settlement", "account": "Meridian Treasury", "industry": "financial_services", "value": 210000, "stage": "solutioning", "close_date": "2027-01-15", "qualification": 74.0, "band": "developing", "win_probability": 0.56}, {"opportunity_id": "OPP-2002", "name": "Apex Robotics: plant telemetry triage", "account": "Apex Industrial Robotics", "industry": "manufacturing", "value": 165000, "stage": "qualification", "close_date": "2027-02-28", "qualification": 39.0, "band": "unqualified", "win_probability": 0.27}, {"opportunity_id": "OPP-2006", "name": "FreightPulse: cold chain exception routing", "account": "FreightPulse Global", "industry": "logistics", "value": 128000, "stage": "handover", "close_date": "2026-11-26", "qualification": 96.0, "band": "qualified", "win_probability": 0.95}, {"opportunity_id": "OPP-2003", "name": "LuxeCart: peak season deflection", "account": "LuxeCart Omnichannel", "industry": "retail", "value": 96000, "stage": "commercial", "close_date": "2026-12-23", "qualification": 100.0, "band": "qualified", "win_probability": 0.92}, {"opportunity_id": "OPP-2005", "name": "ScholarGrid: student support automation", "account": "ScholarGrid University", "industry": "education", "value": 84000, "stage": "solutioning", "close_date": "2027-02-02", "qualification": 78.0, "band": "developing", "win_probability": 0.78}], "triage": [{"account_id": "ACC-1001", "name": "Northwind Health Group", "health": 45.0, "band": "at_risk", "trend": -29.0, "arr": 240000, "renewal_category": "critical", "arr_at_risk": 208080.0, "top_signal": "1 open severity 1 issue(s)", "top_signal_severity": "critical", "recommended_play": "Run the escalation play. Give the customer a named owner, a communication cadence and a written recovery plan, even when the fix date is unknown.", "urgency": 181.5}, {"account_id": "ACC-1003", "name": "Cedar Financial", "health": 45.3, "band": "at_risk", "trend": -15.7, "arr": 310000, "renewal_category": "critical", "arr_at_risk": 303800.0, "top_signal": "Onboarding incomplete past the expected window", "top_signal_severity": "high", "recommended_play": "Escalate internally and run a joint replan with the customer. Time to first value is the strongest predictor of first year retention.", "urgency": 162.3}, {"account_id": "ACC-1005", "name": "LuxeCart Omnichannel", "health": 52.5, "band": "at_risk", "trend": -13.5, "arr": 96000, "renewal_category": "at_risk", "arr_at_risk": 57312.0, "top_signal": "Onboarding incomplete past the expected window", "top_signal_severity": "high", "recommended_play": "Escalate internally and run a joint replan with the customer. Time to first value is the strongest predictor of first year retention.", "urgency": 138.3}, {"account_id": "ACC-1004", "name": "Meridian Treasury", "health": 70.7, "band": "watch", "trend": -9.3, "arr": 210000, "renewal_category": "likely", "arr_at_risk": 46620.0, "top_signal": "Dependency on a single champion", "top_signal_severity": "medium", "recommended_play": "Build a second advocate in a different function. Single champion accounts are one resignation away from becoming cold accounts.", "urgency": 85.7}, {"account_id": "ACC-1006", "name": "Apex Industrial Robotics", "health": 90.7, "band": "healthy", "trend": 5.7, "arr": 165000, "renewal_category": "commit", "arr_at_risk": 3300.0, "top_signal": null, "top_signal_severity": null, "recommended_play": "No action required this week", "urgency": 21.1}, {"account_id": "ACC-1002", "name": "Trident Logistics", "health": 79.9, "band": "watch", "trend": 0.9, "arr": 96000, "renewal_category": "commit", "arr_at_risk": 1920.0, "top_signal": null, "top_signal_severity": null, "recommended_play": "No action required this week", "urgency": 19.6}], "scenarios": {"discovery": {"id": "discovery", "phase": "deal", "stage": "Discovery and qualification", "entity": "OPP-2004", "entity_name": "NovaWave Carrier", "industry": "Telecom", "value": 310000, "agent": "Pre-sales architect", "trigger": "A 310k telecom opportunity entered the pipeline with almost nothing evidenced.", "outcome": "Seven of eight qualification dimensions unknown, and a discovery agenda built from the gaps rather than a template.", "steps": [{"tool": "score_opportunity", "arguments": {"opportunity_id": "OPP-2004"}, "verdict": "allow", "ok": true, "duration_ms": 0, "approval_id": null, "error": null, "result": {"score": 7.0, "band": "unqualified", "win_probability": 0.07, "weighted_value": 21700.0, "dimensions": {"metric": "unknown", "economic_buyer": "unknown", "decision_criteria": "unknown", "decision_process": "unknown", "pain": "partial", "champion": "unknown", "competition": "unknown", "compliance": "unknown"}, "risks": [], "next_actions": ["Answer before the next meeting: What number will improve, from what baseline, by when?", "Answer before the next meeting: Who signs, and have we met them?", "Answer before the next meeting: What will they compare the options against, in their order?"], "downstream_warnings": ["No baseline captured, so the first value review will have nothing to compare against", "Verbal commitments made during the cycle are not recorded anywhere delivery can see", "No champion to carry the implementation through its first difficult week"], "gaps": [{"dimension": "metric", "state": "unknown", "question": "What number will improve, from what baseline, by when?", "consequence": "Without a baseline agreed now, value cannot be proven at the first renewal."}, {"dimension": "economic_buyer", "state": "unknown", "question": "Who signs, and have we met them?", "consequence": "A deal worked only with a champion is a forecast built on hope."}, {"dimension": "decision_criteria", "state": "unknown", "question": "What will they compare the options against, in their order?", "consequence": "You will be compared on the competitor's criteria instead of your own."}, {"dimension": "decision_process", "state": "unknown", "question": "What are the steps between a yes and a signature, and how long does each take?", "consequence": "Deals slip at procurement steps nobody mapped in advance."}]}}, {"tool": "build_discovery_agenda", "arguments": {"opportunity_id": "OPP-2004"}, "verdict": "allow", "ok": true, "duration_ms": 0, "approval_id": null, "error": null, "result": {"agenda": [{"topic": "metric", "question": "What number will improve, from what baseline, by when?", "why": "Without a baseline agreed now, value cannot be proven at the first renewal."}, {"topic": "economic buyer", "question": "Who signs, and have we met them?", "why": "A deal worked only with a champion is a forecast built on hope."}, {"topic": "decision criteria", "question": "What will they compare the options against, in their order?", "why": "You will be compared on the competitor's criteria instead of your own."}, {"topic": "decision process", "question": "What are the steps between a yes and a signature, and how long does each take?", "why": "Deals slip at procurement steps nobody mapped in advance."}, {"topic": "pain", "question": "What does doing nothing cost them this year?", "why": "A nice to have loses to the budget freeze every time."}]}}, {"tool": "search_knowledge", "arguments": {"query": "telecom procurement scale OSS integration blockers", "k": 4}, "verdict": "allow", "ok": true, "duration_ms": 5, "approval_id": null, "error": null, "result": {"passages": 4, "sources": ["ACC-1001__msa_extract.md", "ACC-1001__qbr_notes_q3.md", "ACC-1003__renewal_thread.md"], "conflicts": []}}, {"tool": "create_action_plan", "arguments": {"account_id": "ACC-1001", "objective": "Close qualification gaps before the next stage gate", "horizon_days": 21}, "verdict": "allow", "ok": true, "duration_ms": 0, "approval_id": null, "error": null, "result": {"draft_id": "drf_51483f9c54b54fb68c54", "status": "awaiting_human_review", "payload": {"account_id": "ACC-1001", "objective": "Close qualification gaps before the next stage gate", "horizon_days": 21}}}]}, "solutioning": {"id": "solutioning", "phase": "deal", "stage": "Solution design and POC", "entity": "OPP-2001", "entity_name": "Meridian Treasury", "industry": "Financial services", "value": 210000, "agent": "Pre-sales architect", "trigger": "A POC was requested on a 210k treasury deal with a security review and no mapped path.", "outcome": "A solution outline delivery can build, the open questions named, and the POC blocked until exit criteria are signed.", "steps": [{"tool": "score_opportunity", "arguments": {"opportunity_id": "OPP-2001"}, "verdict": "allow", "ok": true, "duration_ms": 0, "approval_id": null, "error": null, "result": {"score": 74.0, "band": "developing", "win_probability": 0.56, "weighted_value": 117600.0, "dimensions": {"metric": "evidenced", "economic_buyer": "partial", "decision_criteria": "evidenced", "decision_process": "partial", "pain": "evidenced", "champion": "evidenced", "competition": "partial", "compliance": "unknown"}, "risks": ["competitive: Incumbent treasury platform", "security review required with no mapped path", "POC requested with no agreed success criteria"], "next_actions": ["Start the security review now, in parallel, not after commercial agreement", "Define and sign POC exit criteria before any engineering time is spent", "Answer before the next meeting: Who signs, and have we met them?", "Answer before the next meeting: What are the steps between a yes and a signature, and how long does each take?", "Answer before the next meeting: Who else is in the frame, including the status quo?"], "downstream_warnings": ["A POC without exit criteria becomes an unpaid implementation that never ends", "Verbal commitments made during the cycle are not recorded anywhere delivery can see"], "gaps": [{"dimension": "economic_buyer", "state": "partial", "question": "Who signs, and have we met them?", "consequence": "A deal worked only with a champion is a forecast built on hope."}, {"dimension": "decision_process", "state": "partial", "question": "What are the steps between a yes and a signature, and how long does each take?", "consequence": "Deals slip at procurement steps nobody mapped in advance."}, {"dimension": "competition", "state": "partial", "question": "Who else is in the frame, including the status quo?", "consequence": "You cannot differentiate against an opponent you have not named."}, {"dimension": "compliance", "state": "unknown", "question": "What security, legal or residency review is required and who runs it?", "consequence": "Security review is the single most common cause of a slipped close date."}]}}, {"tool": "design_solution_outline", "arguments": {"opportunity_id": "OPP-2001"}, "verdict": "allow", "ok": true, "duration_ms": 0, "approval_id": null, "error": null, "result": {"draft_id": "drf_a43f4dd4ce42402595b3", "outline": {"stated_requirements": ["Sub second settlement confirmation", "Dual control on every payment release", "Full audit export"], "integration_surface": ["Core banking API", "SWIFT gateway", "Internal data warehouse"], "constraints": ["PCI DSS scope boundary", "Change windows limited to Sunday 02:00 to 05:00"], "open_questions": ["Peak volume, not average, for each integration point", "Who owns each system on the customer side when it breaks", "Change window length and approval path", "What has failed here before with other vendors", "Identity, access and data residency model"], "delivery_risks": ["Any requirement with no named owner on the customer side is a delivery risk", "Any integration without a tested peak volume is a go live risk"]}}}, {"tool": "search_knowledge", "arguments": {"query": "integration patterns peak volume change control security review", "k": 4}, "verdict": "allow", "ok": true, "duration_ms": 1, "approval_id": null, "error": null, "result": {"passages": 4, "sources": ["ACC-1001__msa_extract.md", "ACC-1001__qbr_notes_q3.md", "ACC-1001__support_escalation.md"], "conflicts": []}}, {"tool": "create_action_plan", "arguments": {"account_id": "ACC-1004", "objective": "POC exit criteria, owners and dates agreed in writing", "horizon_days": 14}, "verdict": "allow", "ok": true, "duration_ms": 0, "approval_id": null, "error": null, "result": {"draft_id": "drf_efa9a96edbb4451bae41", "status": "awaiting_human_review", "payload": {"account_id": "ACC-1004", "objective": "POC exit criteria, owners and dates agreed in writing", "horizon_days": 14}}}]}, "handover": {"id": "handover", "phase": "deal", "stage": "Sales to delivery handover", "entity": "OPP-2006", "entity_name": "FreightPulse Global", "industry": "Logistics", "value": 128000, "agent": "Deal desk", "trigger": "A closed logistics deal is being handed to delivery.", "outcome": "Six question handover pack assembled, with the inherited risks named rather than discovered in month three.", "steps": [{"tool": "score_opportunity", "arguments": {"opportunity_id": "OPP-2006"}, "verdict": "allow", "ok": true, "duration_ms": 0, "approval_id": null, "error": null, "result": {"score": 96.0, "band": "qualified", "win_probability": 0.95, "weighted_value": 121600.0, "dimensions": {"metric": "evidenced", "economic_buyer": "evidenced", "decision_criteria": "evidenced", "decision_process": "evidenced", "pain": "evidenced", "champion": "evidenced", "competition": "evidenced", "compliance": "partial"}, "risks": [], "next_actions": ["Answer before the next meeting: What security, legal or residency review is required and who runs it?"], "downstream_warnings": [], "gaps": [{"dimension": "compliance", "state": "partial", "question": "What security, legal or residency review is required and who runs it?", "consequence": "Security review is the single most common cause of a slipped close date."}]}}, {"tool": "prepare_handover", "arguments": {"opportunity_id": "OPP-2006"}, "verdict": "allow", "ok": true, "duration_ms": 0, "approval_id": null, "error": null, "result": {"draft_id": "drf_054407d9a35f40f7a4c0", "pack": {"six_questions": {"why_did_they_buy": "Cold chain exceptions spoil roughly 2 percent of shipments", "who_signed_championed_objected": "COO signed, Head of Compliance raised residency questions", "what_was_promised": ["Customs module included at no extra cost in year one"], "what_did_we_win_against": null, "implicit_success_definition": null, "commercial_structure": "Two year term with a 4 percent annual uplift"}, "unanswered": ["what_did_we_win_against", "implicit_success_definition"], "baselines_captured": [{"metric": "cold chain exceptions per month", "value": 210, "source": "TMS export"}], "inherited_risks": [], "verdict": "incomplete"}}}, {"tool": "create_action_plan", "arguments": {"account_id": "ACC-1002", "objective": "Close handover gaps and run kickoff", "horizon_days": 14}, "verdict": "allow", "ok": true, "duration_ms": 0, "approval_id": null, "error": null, "result": {"draft_id": "drf_186b8a21af69414c9070", "status": "awaiting_human_review", "payload": {"account_id": "ACC-1002", "objective": "Close handover gaps and run kickoff", "horizon_days": 14}}}]}, "onboarding": {"id": "onboarding", "phase": "delivery", "stage": "Onboarding recovery", "entity": "ACC-1005", "entity_name": "LuxeCart Omnichannel", "industry": "Retail", "value": 96000, "agent": "Implementation specialist", "trigger": "Onboarding has stalled at 22 of 80 seats, 120 days after contract start.", "outcome": "Diagnosed as a sponsorship and scope problem, with a reduced scope path to first value.", "steps": [{"tool": "get_account", "arguments": {"account_id": "ACC-1005"}, "verdict": "allow", "ok": true, "duration_ms": 0, "approval_id": null, "error": null, "result": {"name": "LuxeCart Omnichannel", "segment": "enterprise", "industry": "retail", "arr": 96000, "renewal_date": "2027-08-04", "licensed_seats": 80, "active_users_30d": 22, "csat": 3.4}}, {"tool": "compute_health_score", "arguments": {"account_id": "ACC-1005"}, "verdict": "allow", "ok": true, "duration_ms": 0, "approval_id": null, "error": null, "result": {"score": 52.5, "band": "at_risk", "trend": -13.5, "confidence": 0.82, "dimensions": [{"name": "product_usage", "score": 31, "drivers": ["22 of 80 seats active in 30 days (28%)"]}, {"name": "outcome_attainment", "score": 50, "drivers": ["no documented success criteria, which is itself a risk"]}, {"name": "relationship_strength", "score": 46, "drivers": ["1 stakeholders mapped, executive cover missing"]}, {"name": "support_experience", "score": 76, "drivers": ["1 escalation(s) on record"]}, {"name": "commercial_signals", "score": 80, "drivers": ["renewal in 245 days"]}]}}, {"tool": "detect_risk_signals", "arguments": {"account_id": "ACC-1005"}, "verdict": "allow", "ok": true, "duration_ms": 0, "approval_id": null, "error": null, "result": {"count": 6, "signals": [{"severity": "high", "title": "Onboarding incomplete past the expected window", "evidence": "Onboarding status is 'stalled', 120 days after contract start.", "play": "Escalate internally and run a joint replan with the customer. Time to first value is the strongest predictor of first year retention."}, {"severity": "high", "title": "Active usage down 29% month on month", "evidence": "Active users fell from 31 to 22 over the last period.", "play": "Segment the decline by team, role and workflow before concluding anything. Usage drops are usually a workflow change, a staffing change or an unresolved friction point, not a loss of interest."}, {"severity": "high", "title": "No executive sponsor mapped", "evidence": "1 stakeholders are mapped, none at vice president level or above.", "play": "Identify and engage an executive sponsor before the next budget cycle. Accounts without executive air cover lose renewal arguments they should win."}, {"severity": "medium", "title": "Only 28% of licensed seats are active", "evidence": "22 of 80 licensed seats used in the last 30 days.", "play": "Unused seats are the single most common source of renewal downgrades. Run a seat reconciliation and a targeted enablement push now, not at renewal."}]}}, {"tool": "map_stakeholders", "arguments": {"account_id": "ACC-1005"}, "verdict": "allow", "ok": true, "duration_ms": 0, "approval_id": null, "error": null, "result": {"coverage_score": 30.0, "gaps": ["no identified champion"], "quadrants": {"power_to_convert": ["N. Haddad"]}, "plays": ["Identify the person who gains most from your success and invest in making them visibly successful internally."]}}, {"tool": "create_action_plan", "arguments": {"account_id": "ACC-1005", "objective": "Reduced scope path to first value", "horizon_days": 30}, "verdict": "allow", "ok": true, "duration_ms": 0, "approval_id": null, "error": null, "result": {"draft_id": "drf_f1ab15aafda141f5a55d", "status": "awaiting_human_review", "payload": {"account_id": "ACC-1005", "objective": "Reduced scope path to first value", "horizon_days": 30}}}]}, "support": {"id": "support", "phase": "delivery", "stage": "Support and escalation", "entity": "ACC-1001", "entity_name": "Northwind Health Group", "industry": "Healthcare", "value": 240000, "agent": "Support and escalation", "trigger": "A severity 1 latency incident is open and two committed updates were missed.", "outcome": "Contractual service levels retrieved, a conflict between documents surfaced, and the recovery note drafted.", "steps": [{"tool": "detect_risk_signals", "arguments": {"account_id": "ACC-1001"}, "verdict": "allow", "ok": true, "duration_ms": 0, "approval_id": null, "error": null, "result": {"count": 7, "signals": [{"severity": "critical", "title": "1 open severity 1 issue(s)", "evidence": "Oldest open critical issue is 14 days old.", "play": "Run the escalation play. Give the customer a named owner, a communication cadence and a written recovery plan, even when the fix date is unknown."}, {"severity": "high", "title": "Renewal in 68 days with no conversation started", "evidence": "Renewal date is 2027-02-08 and no renewal engagement is recorded.", "play": "Open the renewal conversation this week. Confirm the decision maker, the procurement path and the value evidence before entering the final 30 days."}, {"severity": "high", "title": "Active usage down 31% month on month", "evidence": "Active users fell from 244 to 168 over the last period.", "play": "Segment the decline by team, role and workflow before concluding anything. Usage drops are usually a workflow change, a staffing change or an unresolved friction point, not a loss of interest."}, {"severity": "high", "title": "Health score fell 29 points", "evidence": "Health moved to 45.0 (at_risk).", "play": "A sharp fall usually has one dominant cause. Identify which dimension moved most and address that, rather than running a generic recovery plan."}]}}, {"tool": "search_knowledge", "arguments": {"query": "service level response time uptime service credits notice period", "account_id": "ACC-1001", "k": 6}, "verdict": "allow", "ok": true, "duration_ms": 2, "approval_id": null, "error": null, "result": {"passages": 6, "sources": ["ACC-1001__msa_extract.md", "ACC-1001__support_escalation.md"], "conflicts": []}}, {"tool": "recall_account_history", "arguments": {"account_id": "ACC-1001", "limit": 8}, "verdict": "allow", "ok": true, "duration_ms": 0, "approval_id": null, "error": null, "result": {"timeline": [], "facts": []}}, {"tool": "create_action_plan", "arguments": {"account_id": "ACC-1001", "objective": "Containment, resolution and written post incident review", "horizon_days": 14}, "verdict": "allow", "ok": true, "duration_ms": 0, "approval_id": null, "error": null, "result": {"draft_id": "drf_0bd7daf9baac43bf8651", "status": "awaiting_human_review", "payload": {"account_id": "ACC-1001", "objective": "Containment, resolution and written post incident review", "horizon_days": 14}}}]}, "adoption": {"id": "adoption", "phase": "growth", "stage": "Adoption recovery", "entity": "ACC-1001", "entity_name": "Northwind Health Group", "industry": "Healthcare", "value": 240000, "agent": "Account intelligence", "trigger": "Overnight monitoring flagged a 31 percent fall in active users.", "outcome": "A diagnosed cause, an evidenced recovery plan, and a customer email held at the approval gate.", "steps": [{"tool": "compute_health_score", "arguments": {"account_id": "ACC-1001"}, "verdict": "allow", "ok": true, "duration_ms": 0, "approval_id": null, "error": null, "result": {"score": 45.0, "band": "at_risk", "trend": -29.0, "confidence": 1.0, "dimensions": [{"name": "product_usage", "score": 41, "drivers": ["168 of 400 seats active in 30 days (42%)"]}, {"name": "outcome_attainment", "score": 0, "drivers": ["0 of 2 success criteria met"]}, {"name": "relationship_strength", "score": 82, "drivers": ["3 stakeholders mapped, executive cover present"]}, {"name": "support_experience", "score": 54, "drivers": ["1 open severity 1 ticket(s)"]}, {"name": "commercial_signals", "score": 55, "drivers": ["renewal in 68 days, inside the decision window"]}]}}, {"tool": "detect_risk_signals", "arguments": {"account_id": "ACC-1001"}, "verdict": "allow", "ok": true, "duration_ms": 0, "approval_id": null, "error": null, "result": {"count": 7, "signals": [{"severity": "critical", "title": "1 open severity 1 issue(s)", "evidence": "Oldest open critical issue is 14 days old.", "play": "Run the escalation play. Give the customer a named owner, a communication cadence and a written recovery plan, even when the fix date is unknown."}, {"severity": "high", "title": "Renewal in 68 days with no conversation started", "evidence": "Renewal date is 2027-02-08 and no renewal engagement is recorded.", "play": "Open the renewal conversation this week. Confirm the decision maker, the procurement path and the value evidence before entering the final 30 days."}, {"severity": "high", "title": "Active usage down 31% month on month", "evidence": "Active users fell from 244 to 168 over the last period.", "play": "Segment the decline by team, role and workflow before concluding anything. Usage drops are usually a workflow change, a staffing change or an unresolved friction point, not a loss of interest."}, {"severity": "high", "title": "Health score fell 29 points", "evidence": "Health moved to 45.0 (at_risk).", "play": "A sharp fall usually has one dominant cause. Identify which dimension moved most and address that, rather than running a generic recovery plan."}]}}, {"tool": "search_knowledge", "arguments": {"query": "latency escalation adoption decline radiology", "account_id": "ACC-1001", "k": 5}, "verdict": "allow", "ok": true, "duration_ms": 1, "approval_id": null, "error": null, "result": {"passages": 5, "sources": ["ACC-1001__msa_extract.md", "ACC-1001__qbr_notes_q3.md", "ACC-1001__support_escalation.md"], "conflicts": []}}, {"tool": "measure_value_realisation", "arguments": {"account_id": "ACC-1001"}, "verdict": "allow", "ok": true, "duration_ms": 0, "approval_id": null, "error": null, "result": {"roi_ratio": 0.12, "confidence": "medium", "evidence_gaps": ["'Clinician satisfaction' has no named evidence source"], "outcomes": [{"name": "Report turnaround time", "attainment": 0.722, "status": "on_track"}, {"name": "Clinician satisfaction", "attainment": 0.273, "status": "at_risk"}]}}, {"tool": "map_stakeholders", "arguments": {"account_id": "ACC-1001"}, "verdict": "allow", "ok": true, "duration_ms": 0, "approval_id": null, "error": null, "result": {"coverage_score": 60.0, "gaps": ["single point of relationship failure", "influential detractor: T. Rao (Director of IT Security)"], "quadrants": {"power_to_convert": ["R. Iyer"], "supporter": ["S. Khan"], "blocker": ["T. Rao"]}, "plays": ["Develop a second advocate outside Radiology Lead's function within 60 days.", "Meet T. Rao directly and ask what would have to be true for them to support this. Detractors with influence rarely change through a third party.", "Re-engage R. Iyer (Chief Information Officer), 110 days since last contact."]}}, {"tool": "forecast_renewal", "arguments": {"account_id": "ACC-1001"}, "verdict": "allow", "ok": true, "duration_ms": 0, "approval_id": null, "error": null, "result": {"probability": 0.133, "category": "critical", "weighted_arr": 31920.0, "days_to_renewal": 68, "blockers": ["no engaged executive sponsor"], "required_actions": ["Secure an executive sponsor meeting before the final 60 days", "Produce evidence for at least one headline outcome before the renewal conversation", "Prepare a scope and commercial flex option before procurement asks"], "adjustments": [{"reason": "health score 45", "delta": -0.1}, {"reason": "health trend -29 points", "delta": -0.097}, {"reason": "no engaged executive sponsor", "delta": -0.12}, {"reason": "0 of 2 outcomes evidenced", "delta": -0.15}, {"reason": "customer signalled budget pressure", "delta": -0.15}]}}, {"tool": "draft_email", "arguments": {"account_id": "ACC-1001", "to": "cio@northwind.example", "purpose": "Adoption recovery plan and executive review request", "key_points": ["Active users fell 31 percent after the latency escalation", "Two communication commitments were missed and that is on us", "Reduced scope recovery plan with named owners and dates", "Request 30 minutes with the CIO before the renewal window"], "tone": "direct"}, "verdict": "allow", "ok": true, "duration_ms": 0, "approval_id": null, "error": null, "result": {"draft_id": "drf_2b86618d110c49b7aac7", "status": "awaiting_human_review", "payload": {"account_id": "ACC-1001", "to": "cio@northwind.example", "purpose": "Adoption recovery plan and executive review request", "key_points": ["Active users fell 31 percent after the latency escalation", "Two communication commitments were missed and that is on us", "Reduced scope recovery plan with named owners and dates", "Request 30 minutes with the CIO before the renewal window"], "tone": "direct"}}}, {"tool": "send_email", "arguments": {"draft_id": "drf_2b86618d110c49b7aac7"}, "verdict": "needs_approval", "ok": false, "duration_ms": 0, "approval_id": "apr_d640618c3c8d429c9952", "error": "risk class 'external_communication' requires human approval before execution", "result": null}], "approval_id": "apr_d640618c3c8d429c9952", "draft_email": {"to": "cio@northwind.example", "subject": "Northwind: recovery plan and a request for 30 minutes", "body": "Dear Rahul,\n\nActive use of the reporting workflow in radiology has fallen 31 percent over the last month, from 244 users to 168. The decline begins in the same week as the latency incident raised on 18 November, and several clinicians reverted to the previous workflow during the 09:00 to 11:00 reporting window.\n\nTwo things went wrong on our side. The contention was not caught before it reached your peak window, and we missed two of the daily updates we committed to. Both are ours to own.\n\nA mitigation was applied on 23 November and the permanent fix is in the next platform release. Rather than wait for it, I would like to propose a reduced scope recovery plan focused on the radiology reporting window alone, with named owners and dates on both sides.\n\nCould we find 30 minutes in the next two weeks? Report turnaround is at 22 hours against the 12 hour target we agreed, and I would rather show you the path to it than send another status update.\n\nBest regards"}, "approved_step": {"tool": "send_email", "arguments": {"draft_id": "drf_2b86618d110c49b7aac7"}, "verdict": "allow", "ok": true, "duration_ms": 0, "approval_id": "apr_d640618c3c8d429c9952", "error": null, "result": {"delivered": true, "transport": "local sandbox", "to": "cio@northwind.example", "note": "Recorded locally. No message left this machine."}}, "approver": "priya.cs.lead"}, "expansion": {"id": "expansion", "phase": "growth", "stage": "Expansion discovery", "entity": "ACC-1006", "entity_name": "Apex Industrial Robotics", "industry": "Manufacturing", "value": 165000, "agent": "Commercial", "trigger": "Apex is at 89 percent seat utilisation with a met outcome and consumption above plan.", "outcome": "A credible expansion path on a healthy base, with the sponsor named.", "steps": [{"tool": "compute_health_score", "arguments": {"account_id": "ACC-1006"}, "verdict": "allow", "ok": true, "duration_ms": 0, "approval_id": null, "error": null, "result": {"score": 90.7, "band": "healthy", "trend": 5.7, "confidence": 1.0, "dimensions": [{"name": "product_usage", "score": 87, "drivers": ["268 of 300 seats active in 30 days (89%)"]}, {"name": "outcome_attainment", "score": 100, "drivers": ["1 of 1 success criteria met"]}, {"name": "relationship_strength", "score": 90, "drivers": ["3 stakeholders mapped, executive cover present"]}, {"name": "support_experience", "score": 98, "drivers": ["support CSAT 4.7 of 5"]}, {"name": "commercial_signals", "score": 80, "drivers": ["renewal in 32 days, inside the decision window"]}]}}, {"tool": "find_expansion_opportunities", "arguments": {"account_id": "ACC-1006"}, "verdict": "allow", "ok": true, "duration_ms": 0, "approval_id": null, "error": null, "result": {"signals": [{"title": "Adoption limited to part of the organisation", "evidence": "3 of 4 departments are using the product.", "confidence": "medium", "next_step": "Use an internal reference from the adopted team to open the next department. Peer evidence converts far better than vendor claims."}, {"title": "Consumption above plan entitlement", "evidence": "Recorded usage exceeds the contracted entitlement.", "confidence": "high", "next_step": "Raise this proactively before invoicing. A surprise overage charge costs more in trust than the revenue is worth."}]}}, {"tool": "measure_value_realisation", "arguments": {"account_id": "ACC-1006"}, "verdict": "allow", "ok": true, "duration_ms": 0, "approval_id": null, "error": null, "result": {"roi_ratio": 9.82, "confidence": "medium", "evidence_gaps": [], "outcomes": [{"name": "Unplanned downtime hours", "attainment": 1.038, "status": "met"}]}}, {"tool": "map_stakeholders", "arguments": {"account_id": "ACC-1006"}, "verdict": "allow", "ok": true, "duration_ms": 0, "approval_id": null, "error": null, "result": {"coverage_score": 75.0, "gaps": [], "quadrants": {"advocate": ["K. Richter"], "supporter": ["S. Vogel"], "power_to_convert": ["D. Albrecht"]}, "plays": []}}, {"tool": "create_action_plan", "arguments": {"account_id": "ACC-1006", "objective": "Qualify the strongest expansion path with the VP Operations", "horizon_days": 60}, "verdict": "allow", "ok": true, "duration_ms": 0, "approval_id": null, "error": null, "result": {"draft_id": "drf_576d644892c64b589a5d", "status": "awaiting_human_review", "payload": {"account_id": "ACC-1006", "objective": "Qualify the strongest expansion path with the VP Operations", "horizon_days": 60}}}]}, "retention": {"id": "retention", "phase": "growth", "stage": "Renewal defence", "entity": "ACC-1003", "entity_name": "Cedar Financial", "industry": "Financial services", "value": 310000, "agent": "Commercial", "trigger": "Cedar is inside the renewal window with a new sponsor, a competitive benchmark and an open invoice.", "outcome": "A quantified renewal position, a 60 day defence plan, and a discount stopped at dual control.", "steps": [{"tool": "detect_risk_signals", "arguments": {"account_id": "ACC-1003"}, "verdict": "allow", "ok": true, "duration_ms": 0, "approval_id": null, "error": null, "result": {"count": 10, "signals": [{"severity": "high", "title": "Onboarding incomplete past the expected window", "evidence": "Onboarding status is 'stalled', 420 days after contract start.", "play": "Escalate internally and run a joint replan with the customer. Time to first value is the strongest predictor of first year retention."}, {"severity": "high", "title": "Executive sponsor has changed", "evidence": "A sponsor change was recorded on this account.", "play": "Treat a sponsor change as a reset. Run a re-onboarding of the relationship: re-establish the business case, the success criteria and the value story within 30 days."}, {"severity": "high", "title": "Payment overdue", "evidence": "Payment status is 'overdue'.", "play": "Coordinate with finance before any commercial conversation. Overdue payment is often a symptom of an unresolved value or service dispute, so diagnose before chasing."}, {"severity": "high", "title": "Active usage down 36% month on month", "evidence": "Active users fell from 150 to 96 over the last period.", "play": "Segment the decline by team, role and workflow before concluding anything. Usage drops are usually a workflow change, a staffing change or an unresolved friction point, not a loss of interest."}]}}, {"tool": "compute_health_score", "arguments": {"account_id": "ACC-1003"}, "verdict": "allow", "ok": true, "duration_ms": 0, "approval_id": null, "error": null, "result": {"score": 45.3, "band": "at_risk", "trend": -15.7, "confidence": 0.82, "dimensions": [{"name": "product_usage", "score": 21, "drivers": ["96 of 600 seats active in 30 days (16%)"]}, {"name": "outcome_attainment", "score": 50, "drivers": ["no documented success criteria, which is itself a risk"]}, {"name": "relationship_strength", "score": 62, "drivers": ["2 stakeholders mapped, executive cover missing"]}, {"name": "support_experience", "score": 72, "drivers": ["1 escalation(s) on record"]}, {"name": "commercial_signals", "score": 45, "drivers": ["renewal in 130 days"]}]}}, {"tool": "forecast_renewal", "arguments": {"account_id": "ACC-1003"}, "verdict": "allow", "ok": true, "duration_ms": 0, "approval_id": null, "error": null, "result": {"probability": 0.02, "category": "critical", "weighted_arr": 6200.0, "days_to_renewal": 130, "blockers": ["no engaged executive sponsor", "no documented outcomes to defend the renewal with", "active competitive evaluation"], "required_actions": ["Secure an executive sponsor meeting before the final 60 days", "Run value discovery and document measurable outcomes", "Build a differentiated switching cost and value case within 2 weeks"], "adjustments": [{"reason": "health score 45", "delta": -0.099}, {"reason": "health trend -16 points", "delta": -0.052}, {"reason": "no engaged executive sponsor", "delta": -0.12}, {"reason": "no documented success criteria", "delta": -0.12}, {"reason": "competitive evaluation in progress", "delta": -0.25}]}}, {"tool": "measure_value_realisation", "arguments": {"account_id": "ACC-1003"}, "verdict": "allow", "ok": true, "duration_ms": 0, "approval_id": null, "error": null, "result": {"roi_ratio": null, "confidence": "low", "evidence_gaps": ["no success criteria defined, value cannot be measured at all"], "outcomes": []}}, {"tool": "map_stakeholders", "arguments": {"account_id": "ACC-1003"}, "verdict": "allow", "ok": true, "duration_ms": 0, "approval_id": null, "error": null, "result": {"coverage_score": 41.7, "gaps": ["single point of relationship failure"], "quadrants": {"power_to_convert": ["H. Al Otaibi"], "supporter": ["J. Fernandes"]}, "plays": ["Develop a second advocate outside Programme Manager's function within 60 days."]}}, {"tool": "create_action_plan", "arguments": {"account_id": "ACC-1003", "objective": "Renewal defence: evidence, sponsor access, invoice resolution", "horizon_days": 60}, "verdict": "allow", "ok": true, "duration_ms": 0, "approval_id": null, "error": null, "result": {"draft_id": "drf_30792c5e3eef4ad1921c", "status": "awaiting_human_review", "payload": {"account_id": "ACC-1003", "objective": "Renewal defence: evidence, sponsor access, invoice resolution", "horizon_days": 60}}}, {"tool": "update_crm_note", "arguments": {"account_id": "ACC-1003", "note": "Renewal defence opened. Blockers: sponsor change, benchmark, open invoice."}, "verdict": "allow", "ok": false, "duration_ms": 0, "approval_id": null, "error": "no CRM connector is configured", "result": null}, {"tool": "request_commercial_concession", "arguments": {"account_id": "ACC-1003", "kind": "discount", "amount": 31000, "rationale": "Hold the term while the rollout is recovered", "revenue_at_risk": 310000}, "verdict": "needs_approval", "ok": false, "duration_ms": 0, "approval_id": "apr_8c2a648a4ed5421991a5", "error": "risk class 'commercial' requires human approval before execution", "result": null}]}}, "audit": [{"seq": 30, "actor": "ck", "event": "tool_execution", "action": "map_stakeholders", "outcome": "success", "hash": "130dbe651da048", "prev": "90beed42972daa"}, {"seq": 31, "actor": "ck", "event": "tool_execution", "action": "forecast_renewal", "outcome": "success", "hash": "15d12cd0ac065c", "prev": "130dbe651da048"}, {"seq": 32, "actor": "ck", "event": "tool_execution", "action": "draft_email", "outcome": "success", "hash": "800ffdf7c58d02", "prev": "15d12cd0ac065c"}, {"seq": 33, "actor": "ck", "event": "tool_execution", "action": "send_email", "outcome": "approval_requested", "hash": "1d029cb78171d1", "prev": "800ffdf7c58d02"}, {"seq": 34, "actor": "ck", "event": "tool_execution", "action": "send_email", "outcome": "success", "hash": "80078747fa94e8", "prev": "1d029cb78171d1"}, {"seq": 35, "actor": "ck", "event": "tool_execution", "action": "compute_health_score", "outcome": "success", "hash": "914d25402df3be", "prev": "80078747fa94e8"}, {"seq": 36, "actor": "ck", "event": "tool_execution", "action": "find_expansion_opportunities", "outcome": "success", "hash": "07c5a0595fd45d", "prev": "914d25402df3be"}, {"seq": 37, "actor": "ck", "event": "tool_execution", "action": "measure_value_realisation", "outcome": "success", "hash": "8a4086c6f3049e", "prev": "07c5a0595fd45d"}, {"seq": 38, "actor": "ck", "event": "tool_execution", "action": "map_stakeholders", "outcome": "success", "hash": "1caf0b72e1999d", "prev": "8a4086c6f3049e"}, {"seq": 39, "actor": "ck", "event": "tool_execution", "action": "create_action_plan", "outcome": "success", "hash": "f3693794247186", "prev": "1caf0b72e1999d"}, {"seq": 40, "actor": "ck", "event": "tool_execution", "action": "detect_risk_signals", "outcome": "success", "hash": "59778269fb1bfd", "prev": "f3693794247186"}, {"seq": 41, "actor": "ck", "event": "tool_execution", "action": "compute_health_score", "outcome": "success", "hash": "1fed32af2c4cb9", "prev": "59778269fb1bfd"}, {"seq": 42, "actor": "ck", "event": "tool_execution", "action": "forecast_renewal", "outcome": "success", "hash": "f0b1f06194b89d", "prev": "1fed32af2c4cb9"}, {"seq": 43, "actor": "ck", "event": "tool_execution", "action": "measure_value_realisation", "outcome": "success", "hash": "b2187af3c5a436", "prev": "f0b1f06194b89d"}, {"seq": 44, "actor": "ck", "event": "tool_execution", "action": "map_stakeholders", "outcome": "success", "hash": "4deb147d6c4a13", "prev": "b2187af3c5a436"}, {"seq": 45, "actor": "ck", "event": "tool_execution", "action": "create_action_plan", "outcome": "success", "hash": "019d7bde0638cf", "prev": "4deb147d6c4a13"}, {"seq": 46, "actor": "ck", "event": "tool_execution", "action": "update_crm_note", "outcome": "failure", "hash": "b26b92fbded135", "prev": "019d7bde0638cf"}, {"seq": 47, "actor": "ck", "event": "tool_execution", "action": "request_commercial_concession", "outcome": "approval_requested", "hash": "4334ff5bee6803", "prev": "b26b92fbded135"}], "audit_verified": {"ok": true, "detail": "chain intact across 47 entries"}};
+
+/* ===================== JARVIS visual engine =====================
+   Canvas 2D rather than WebGL: shadowBlur gives real bloom cheaply, and the whole
+   thing degrades to a static frame under prefers-reduced-motion. Everything drawn
+   is bound to state, so the core reacts to what the agent is doing. */
+const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function Core(canvas,opts){
+  const ctx=canvas.getContext('2d');let W=0,H=0,DPR=Math.min(devicePixelRatio,2);
+  let nodes=[],edges=[],pulses=[],t=0,state={mode:'idle',accent:null,intensity:1,label:''};
+  const N=opts.nodes||26;
+  function resize(){
+    W=canvas.clientWidth;H=canvas.clientHeight;
+    canvas.width=W*DPR;canvas.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);
+    build();
+  }
+  function build(){
+    nodes=[];const cx=W/2,cy=H/2,R=Math.min(W,H)*0.40;
+    nodes.push({x:cx,y:cy,r:9,hub:true,ring:0});
+    for(let i=0;i<N;i++){
+      const ring=i<8?1:i<18?2:3;
+      const a=(i/ (ring===1?8:ring===2?10:8))*Math.PI*2 + ring*0.6;
+      const rad=R*(ring===1?0.34:ring===2?0.66:0.95);
+      nodes.push({x:cx+Math.cos(a)*rad,y:cy+Math.sin(a)*rad*0.86,r:ring===1?5:ring===2?3.6:2.6,
+                  ring,a,rad,phase:Math.random()*6.28});
+    }
+    edges=[];
+    nodes.forEach((n,i)=>{
+      if(i===0)return;
+      if(n.ring===1)edges.push([0,i]);
+      nodes.forEach((m,j)=>{
+        if(j<=i||m.ring===0)return;
+        if(Math.abs(n.ring-m.ring)>1)return;
+        const d=Math.hypot(n.x-m.x,n.y-m.y);
+        if(d<Math.min(W,H)*0.20)edges.push([i,j]);
+      });
+    });
+  }
+  function firePulse(n){ // a travelling packet along a random path from the hub outward
+    const outer=nodes.map((n2,i)=>i).filter(i=>nodes[i].ring>=2);
+    for(let k=0;k<(n||3);k++){
+      const target=outer[Math.floor(Math.random()*outer.length)];
+      pulses.push({from:0,to:target,p:0,speed:0.012+Math.random()*0.014,col:state.accent||css('--gold')});
+    }
+  }
+  function setState(s){Object.assign(state,s);if(s.mode==='working')firePulse(4);}
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    const cx=W/2,cy=H/2,R=Math.min(W,H)*0.40;
+    const gold=css('--gold'),ember=css('--ember'),accent=state.accent||gold;
+    const busy=state.mode==='working';
+    // --- radial HUD arcs
+    ctx.save();ctx.translate(cx,cy);
+    const arcs=[[R*1.12,0.30,0.9,-t*0.10],[R*1.02,0.22,1.9,t*0.16],[R*0.80,0.26,1.2,-t*0.22],[R*0.50,0.34,2.4,t*0.33]];
+    arcs.forEach(([rad,alpha,span,rot],i)=>{
+      ctx.strokeStyle=i%2?ember:gold;ctx.globalAlpha=alpha*state.intensity;ctx.lineWidth=i===0?1.6:1;
+      ctx.shadowColor=i%2?ember:gold;ctx.shadowBlur=10;
+      for(let s=0;s<(i===1?6:3);s++){
+        ctx.beginPath();
+        const a0=rot+s*(Math.PI*2/(i===1?6:3));
+        ctx.arc(0,0,rad,a0,a0+span/(i===1?3:1.6));ctx.stroke();
+      }
+    });
+    // graduated ticks
+    ctx.globalAlpha=0.34*state.intensity;ctx.strokeStyle=gold;ctx.lineWidth=1;ctx.shadowBlur=6;
+    for(let i=0;i<72;i++){const a=i/72*Math.PI*2,L=i%6===0?R*0.055:R*0.028;
+      ctx.beginPath();ctx.moveTo(Math.cos(a)*R*1.18,Math.sin(a)*R*1.18);
+      ctx.lineTo(Math.cos(a)*(R*1.18+L),Math.sin(a)*(R*1.18+L));ctx.stroke();}
+    // sweep
+    if(!REDUCED){
+      const sa=-t*0.5;const g=ctx.createLinearGradient(0,0,Math.cos(sa)*R*1.2,Math.sin(sa)*R*1.2);
+      g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,accent);
+      ctx.globalAlpha=0.5*state.intensity;ctx.strokeStyle=g;ctx.lineWidth=2;ctx.shadowBlur=18;ctx.shadowColor=accent;
+      ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(sa)*R*1.2,Math.sin(sa)*R*1.2*0.86);ctx.stroke();
+    }
+    ctx.restore();
+    // --- neural edges
+    ctx.save();ctx.lineWidth=1;ctx.shadowBlur=6;ctx.shadowColor=gold;
+    edges.forEach(([i,j])=>{
+      const a=nodes[i],b=nodes[j];
+      ctx.globalAlpha=(0.10+0.08*Math.sin(t*1.2+i))*state.intensity;
+      ctx.strokeStyle=gold;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+    });
+    ctx.restore();
+    // --- pulses
+    ctx.save();
+    pulses=pulses.filter(p=>{
+      p.p+=REDUCED?1:p.speed;
+      const a=nodes[p.from],b=nodes[p.to];
+      const x=a.x+(b.x-a.x)*p.p,y=a.y+(b.y-a.y)*p.p;
+      ctx.globalAlpha=Math.max(0,1-p.p)*state.intensity;
+      ctx.fillStyle=p.col;ctx.shadowColor=p.col;ctx.shadowBlur=16;
+      ctx.beginPath();ctx.arc(x,y,2.6,0,6.3);ctx.fill();
+      // trail
+      ctx.globalAlpha*=0.35;ctx.strokeStyle=p.col;ctx.lineWidth=1.4;
+      ctx.beginPath();ctx.moveTo(a.x+(b.x-a.x)*Math.max(0,p.p-0.18),a.y+(b.y-a.y)*Math.max(0,p.p-0.18));
+      ctx.lineTo(x,y);ctx.stroke();
+      return p.p<1;
+    });
+    ctx.restore();
+    // --- nodes
+    nodes.forEach((n,i)=>{
+      const pulse=REDUCED?0:Math.sin(t*2+ (n.phase||0))*0.4;
+      const r=n.hub?(9+ (busy?2.4:1.2)*Math.sin(t*4)):n.r+pulse*0.5;
+      ctx.globalAlpha=(n.hub?0.95:0.55)*state.intensity;
+      ctx.fillStyle=n.hub?accent:(n.ring===1?ember:gold);
+      ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=n.hub?30:10;
+      ctx.beginPath();ctx.arc(n.x,n.y,r,0,6.3);ctx.fill();
+      if(n.hub){
+        ctx.globalAlpha=0.5;ctx.strokeStyle=accent;ctx.lineWidth=1.4;
+        [20,30].forEach((rr,k)=>{ctx.beginPath();ctx.arc(n.x,n.y,rr+(REDUCED?0:Math.sin(t*2+k)*3),0,6.3);ctx.stroke();});
+      }
+    });
+    ctx.globalAlpha=1;ctx.shadowBlur=0;
+    if(!REDUCED)t+=0.016;
+    requestAnimationFrame(draw);
+  }
+  addEventListener('resize',resize);resize();
+  if(!REDUCED&&opts.ambient!==false)setInterval(()=>{if(state.mode!=='idle'||Math.random()<0.4)firePulse(1);},900);
+  draw();
+  return {setState,firePulse,resize};
+}
+
+/* typewriter */
+function typeInto(el,text,speed,done){
+  if(REDUCED){el.textContent=text;done&&done();return;}
+  el.textContent='';let i=0;
+  (function tick(){ if(i>=text.length){done&&done();return;}
+    el.textContent+=text[i++];setTimeout(tick,speed||14);})();
+}
+function countTo(el,to,dur,fmt){
+  if(REDUCED||!window.gsap){el.textContent=(fmt||String)(to);return;}
+  const o={v:parseFloat(el.textContent)||0};
+  gsap.to(o,{v:to,duration:dur||1,ease:'power2.out',onUpdate:()=>el.textContent=(fmt||(x=>Math.round(x)))(o.v)});
+}
+
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money=n=>n>=1000?(n/1000).toFixed(0)+'k':String(Math.round(n||0));
+const SEVC=s=>css(s==='critical'?'--critical':s==='high'?'--at_risk':'--watch');
+const QC=s=>css(s==='evidenced'?'--healthy':s==='partial'?'--watch':s==='assumed'?'--at_risk':'--critical');
+const PHASES={deal:'Deal · pre-sales',delivery:'Delivery · onboarding and support',growth:'Growth · adoption, expansion, retention'};
+
+let core,SC=null,idx=0,timer=null,playing=false,speed=1;
+
+/* ---------- boot ---------- */
+const BOOTLINES=['INITIALISING DETERMINISTIC ENGINES','LOADING 17 KNOWLEDGE MODULES','MOUNTING 10 INDUSTRY PACKS',
+ 'REGISTERING 23 RISK DECLARED TOOLS','BINDING GOVERNANCE POLICY · OPERATOR','VERIFYING AUDIT CHAIN',
+ 'LIFECYCLE SPAN · PRE-SALES TO RETENTION','ALL SYSTEMS ONLINE'];
+function boot(){
+  const title=document.getElementById('boot-title'),line=document.getElementById('boot-line'),bar=document.getElementById('boot-bar');
+  typeInto(title,'CK-CSOS',70,()=>{});
+  let i=0;
+  (function next(){
+    if(i>=BOOTLINES.length){
+      if(window.gsap&&!REDUCED){
+        gsap.to('#boot',{opacity:0,duration:.5,onComplete:()=>{document.getElementById('boot').style.display='none';start();}});
+      }else{document.getElementById('boot').style.display='none';start();}
+      return;
+    }
+    bar.style.width=((i+1)/BOOTLINES.length*100)+'%';
+    bar.style.transition='width .3s';
+    typeInto(line,BOOTLINES[i++],REDUCED?0:9,()=>setTimeout(next,REDUCED?0:170));
+  })();
+}
+function start(){
+  document.getElementById('app').style.visibility='visible';
+  document.getElementById('transport').style.visibility='visible';
+  core=Core(document.getElementById('net'),{nodes:26});
+  core.setState({mode:'idle',accent:css('--gold')});
+  renderMeta();renderRail();load(Object.keys(SIM.scenarios)[0]);
+  if(window.gsap&&!REDUCED)gsap.from('.app > *',{opacity:0,y:14,duration:.55,stagger:.08,ease:'power3.out'});
+}
+
+/* ---------- chrome ---------- */
+function renderMeta(){
+  document.getElementById('m-tools').textContent=SIM.tools;
+  document.getElementById('m-km').textContent=SIM.knowledge_modules;
+  document.getElementById('m-ind').textContent=SIM.industries;
+  document.getElementById('m-level').textContent='autonomy · '+SIM.level;
+  document.getElementById('m-prin').textContent=SIM.principal;
+}
+function renderRail(){
+  const rail=document.getElementById('rail');
+  rail.querySelectorAll('.sc,.phase').forEach(n=>n.remove());
+  let last=null;
+  Object.values(SIM.scenarios).forEach(s=>{
+    if(s.phase!==last){last=s.phase;const h=document.createElement('div');h.className='phase';h.textContent=PHASES[s.phase]||s.phase;rail.appendChild(h);}
+    const b=document.createElement('button');b.className='sc';
+    b.setAttribute('aria-current',String(SC&&SC.id===s.id));
+    b.innerHTML='<div class="n">'+esc(s.stage)+'</div><div class="s">'+esc(s.industry)+' · '+esc(s.entity_name)+' · '+money(s.value)+'</div>';
+    b.onclick=()=>load(s.id);rail.appendChild(b);
+  });
+}
+function load(id){
+  stop();SC=SIM.scenarios[id];idx=0;renderRail();
+  document.getElementById('h-ind').textContent=SC.industry+' · '+(PHASES[SC.phase]||'');
+  document.getElementById('h-name').textContent=SC.stage;
+  document.getElementById('h-sub').textContent=SC.entity_name+' · '+money(SC.value)+' · agent: '+SC.agent;
+  document.getElementById('detail').innerHTML='';
+  document.getElementById('prog').style.width='0%';
+  document.getElementById('r-big').textContent='0';
+  document.getElementById('r-cap').textContent='standby';
+  document.getElementById('play').textContent='Run';
+  document.getElementById('play').disabled=false;
+  core&&core.setState({mode:'idle',accent:css('--gold')});
+  narrate('<b>'+esc(SC.stage)+'.</b> '+esc(SC.trigger)+' Press Run and I will work the whole stage, step by step, and stop wherever a human has to decide.');
+  document.getElementById('status').textContent=SC.steps.length+' steps';
+}
+function narrate(html){
+  const el=document.getElementById('narr');
+  const plain=html.replace(/<[^>]+>/g,'');
+  if(REDUCED||!window.gsap){el.innerHTML=html;return;}
+  el.innerHTML='';const tmp=document.createElement('span');el.appendChild(tmp);
+  typeInto(tmp,plain,9,()=>{el.innerHTML=html;});
+}
+
+/* ---------- step rendering ---------- */
+const SAY={
+ score_opportunity:"Scoring the deal across eight qualification dimensions. Unknown is a finding, not an embarrassment.",
+ build_discovery_agenda:"Building the next conversation from what is actually missing, not from a template.",
+ design_solution_outline:"Shaping a solution delivery can build. I list what they said they need and what is still open. I do not invent capability.",
+ prepare_handover:"Assembling the six question handover. Anything unanswered becomes a risk item with an owner.",
+ get_account:"Pulling the canonical record. One shape, whichever system it came from.",
+ compute_health_score:"Scoring health. Deterministic Python, not my opinion, so it is the same answer every time.",
+ detect_risk_signals:"Running the risk rules. I would rather know what is wrong before deciding what to look at.",
+ search_knowledge:"Hybrid retrieval. Account names and clause numbers are exactly what semantic search blurs.",
+ measure_value_realisation:"Checking what we can actually prove. The evidence gaps matter more than the ROI number.",
+ map_stakeholders:"Mapping the room. Influence against sentiment, so we know who decides and who blocks.",
+ forecast_renewal:"Forecasting. Every adjustment is listed so you can argue with any line of it.",
+ find_expansion_opportunities:"Looking for expansion, but only because the base is healthy.",
+ create_action_plan:"Turning findings into dated actions with owners. Observations are not a plan.",
+ recall_account_history:"Reading the history. A repeat failure needs a different response from a first one.",
+ draft_email:"Drafting. A draft is all I produce. It does not leave the building on my say so.",
+ send_email:"This is customer visible and irreversible. I stop here.",
+ update_crm_note:"Writing to the system of record. Internal, reversible, audited.",
+ request_commercial_concession:"A discount is a commercial act. Two approvers, and I show the margin and precedent effect first."};
+const title=t=>t.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+
+function renderStep(i){
+  const s=SC.steps[i],d=document.createElement('div');
+  d.className='frame card'+(s.verdict==='needs_approval'?' gate':'');
+  const vc=s.verdict==='allow'?'--allow':s.verdict==='needs_approval'?'--gate':'--deny';
+  d.innerHTML='<div class="chead"><h4>'+title(s.tool)+'</h4><span class="tool">'+esc(s.tool)+'()</span>'+
+    '<span class="vd" style="background:'+css(vc)+'">'+s.verdict.replace('_',' ')+'</span>'+
+    '<span class="tool">'+s.duration_ms+' ms</span></div><div id="body'+i+'"></div>';
+  document.getElementById('detail').appendChild(d);
+  document.getElementById('body'+i).innerHTML=body(s,i);
+  if(s.verdict==='needs_approval'){
+    const ap=document.getElementById('ap'+i),rj=document.getElementById('rj'+i);
+    if(ap)ap.onclick=()=>decide(i,true);if(rj)rj.onclick=()=>decide(i,false);
+  }
+  if(window.gsap&&!REDUCED)gsap.to(d,{opacity:1,y:0,duration:.45,ease:'power2.out',startAt:{y:14}});
+  else d.style.opacity=1;
+  d.scrollIntoView({behavior:REDUCED?'auto':'smooth',block:'end'});
+  return s;
+}
+
+function body(s,i){
+  const r=s.result;
+  if(s.verdict==='needs_approval')return gateBody(s,i);
+  if(!r)return '<span class="tool">'+esc(s.error||'no output')+'</span>';
+  if(s.tool==='score_opportunity'){
+    return '<div class="kv"><b>qualification</b><span style="font-weight:700;color:'+
+      css(r.score>=80?'--healthy':r.score>=60?'--watch':'--critical')+'">'+r.score+' · '+esc(r.band)+
+      '</span><b>win probability</b><span>'+Math.round(r.win_probability*100)+'% · weighted '+money(r.weighted_value)+'</span></div>'+
+      '<div class="qgrid">'+Object.entries(r.dimensions).map(([k,v])=>'<div class="q"><div class="d">'+
+        k.replace(/_/g,' ')+'</div><div class="v" style="color:'+QC(v)+'">'+v+'</div></div>').join('')+'</div>'+
+      (r.gaps.length?'<div class="chiprow">'+r.gaps.map(g=>'<span class="chip">'+esc(g.question)+'</span>').join('')+'</div>':'')+
+      (r.downstream_warnings.length?'<div class="chiprow">'+r.downstream_warnings.map(w=>
+        '<span class="chip" style="color:var(--at_risk);border-color:var(--at_risk)">'+esc(w)+'</span>').join('')+'</div>':'');
+  }
+  if(s.tool==='build_discovery_agenda')
+    return r.agenda.map(a=>'<div class="sig"><div class="sev" style="background:var(--gold)">'+esc(a.topic.slice(0,8))+
+      '</div><div><div class="t">'+esc(a.question)+'</div><div class="e">'+esc(a.why)+'</div></div></div>').join('');
+  if(s.tool==='design_solution_outline'){
+    const o=r.outline;
+    return '<div class="kv"><b>requirements</b><span>'+o.stated_requirements.length+'</span><b>integrations</b><span>'+
+      esc(o.integration_surface.join(', '))+'</span></div><div class="chiprow">'+
+      o.open_questions.map(q=>'<span class="chip">'+esc(q)+'</span>').join('')+'</div>'+
+      '<div class="chiprow">'+o.delivery_risks.map(q=>'<span class="chip" style="color:var(--at_risk);border-color:var(--at_risk)">'+
+      esc(q)+'</span>').join('')+'</div>';
+  }
+  if(s.tool==='prepare_handover'){
+    const p=r.pack;
+    return '<div class="kv"><b>verdict</b><span style="color:'+(p.verdict==='complete'?css('--healthy'):css('--at_risk'))+
+      ';font-weight:700">'+esc(p.verdict)+'</span><b>baselines</b><span>'+(p.baselines_captured.length||'none')+'</span></div>'+
+      '<div class="chiprow">'+Object.entries(p.six_questions).map(([k,v])=>'<span class="chip" style="'+
+      (v?'':'color:var(--at_risk);border-color:var(--at_risk)')+'">'+k.replace(/_/g,' ')+(v?' ✓':' unanswered')+'</span>').join('')+'</div>'+
+      (p.inherited_risks.length?'<div class="chiprow">'+p.inherited_risks.map(w=>'<span class="chip" style="color:var(--at_risk);border-color:var(--at_risk)">'+
+      esc(w)+'</span>').join('')+'</div>':'');
+  }
+  if(s.tool==='compute_health_score')
+    return '<div class="kv"><b>health</b><span style="font-weight:700;color:'+
+      css(r.band==='healthy'?'--healthy':r.band==='watch'?'--watch':r.band==='at_risk'?'--at_risk':'--critical')+'">'+
+      r.score+' · '+r.band.replace('_',' ')+(r.trend?', '+(r.trend>0?'up ':'down ')+Math.abs(r.trend)+' pts':'')+
+      '</span><b>confidence</b><span>'+Math.round(r.confidence*100)+'%</span></div>'+
+      r.dimensions.map(x=>'<div class="kv" style="grid-template-columns:128px 60px 1fr;margin-top:3px;align-items:center">'+
+      '<b>'+x.name.replace(/_/g,' ')+'</b><span class="bar"><i style="width:'+x.score+'%;background:'+
+      css(x.score>=80?'--healthy':x.score>=60?'--watch':x.score>=40?'--at_risk':'--critical')+'"></i></span><span>'+
+      x.score+' · '+esc((x.drivers[0]||'').slice(0,58))+'</span></div>').join('');
+  if(s.tool==='detect_risk_signals')
+    return r.signals.map(x=>'<div class="sig"><div class="sev" style="background:'+SEVC(x.severity)+'">'+x.severity+
+      '</div><div><div class="t">'+esc(x.title)+'</div><div class="e">'+esc(x.evidence)+'</div></div></div>').join('')+
+      '<div class="chiprow"><span class="chip">'+r.count+' signals total</span></div>';
+  if(s.tool==='forecast_renewal')
+    return '<div class="kv"><b>probability</b><span style="font-weight:700;color:'+css(r.probability>=.6?'--watch':'--critical')+
+      '">'+Math.round(r.probability*100)+'% · '+esc(r.category)+'</span><b>days out</b><span>'+r.days_to_renewal+'</span></div>'+
+      r.adjustments.map(a=>'<div class="kv" style="grid-template-columns:1fr 48px;margin-top:2px"><b>'+esc(a.reason)+
+      '</b><span style="text-align:right;color:'+css(a.delta<0?'--at_risk':'--healthy')+'">'+(a.delta<0?'':'+')+
+      Math.round(a.delta*100)+'%</span></div>').join('')+
+      (r.blockers.length?'<div class="chiprow">'+r.blockers.map(b=>'<span class="chip" style="color:var(--at_risk);border-color:var(--at_risk)">'+
+      esc(b)+'</span>').join('')+'</div>':'');
+  if(s.tool==='measure_value_realisation')
+    return '<div class="kv"><b>confidence</b><span>'+esc(r.confidence)+(r.roi_ratio!=null?' · ROI '+r.roi_ratio+'x':'')+'</span></div>'+
+      r.outcomes.map(o=>'<div class="kv" style="grid-template-columns:150px 60px 1fr;margin-top:3px;align-items:center"><b>'+
+      esc(o.name)+'</b><span class="bar"><i style="width:'+Math.min(100,Math.max(0,(o.attainment||0)*100))+'%;background:'+
+      css((o.attainment||0)>=1?'--healthy':(o.attainment||0)>=.7?'--watch':'--at_risk')+'"></i></span><span>'+
+      (o.attainment!=null?Math.round(o.attainment*100)+'%':'not measured')+'</span></div>').join('')+
+      (r.evidence_gaps.length?'<div class="chiprow">'+r.evidence_gaps.map(g=>'<span class="chip">'+esc(g)+'</span>').join('')+'</div>':'');
+  if(s.tool==='map_stakeholders')
+    return '<div class="kv"><b>coverage</b><span>'+r.coverage_score+' of 100</span></div><div class="chiprow">'+
+      Object.entries(r.quadrants).map(([q,p])=>'<span class="chip">'+q.replace(/_/g,' ')+': '+esc(p.join(', '))+'</span>').join('')+'</div>'+
+      (r.gaps.length?'<div class="chiprow">'+r.gaps.map(g=>'<span class="chip" style="color:var(--at_risk);border-color:var(--at_risk)">'+
+      esc(g)+'</span>').join('')+'</div>':'');
+  if(s.tool==='search_knowledge')
+    return '<div class="kv"><b>retrieved</b><span>'+r.passages+' passages from '+r.sources.length+' source(s)</span></div>'+
+      '<div class="chiprow">'+r.sources.map(x=>'<span class="chip">'+esc(x)+'</span>').join('')+'</div>'+
+      (r.conflicts.length?'<div class="chiprow"><span class="chip" style="color:var(--at_risk);border-color:var(--at_risk)">Conflict: '+
+      esc(r.conflicts[0])+'</span></div>':'');
+  if(s.tool==='find_expansion_opportunities')
+    return r.signals.length?r.signals.map(x=>'<div class="sig"><div class="sev" style="background:var(--gold)">'+esc(x.confidence)+
+      '</div><div><div class="t">'+esc(x.title)+'</div><div class="e">'+esc(x.evidence)+'</div></div></div>').join('')
+      :'<span class="tool">No credible expansion signal.</span>';
+  if(s.tool==='send_email')
+    return '<div class="kv"><b>delivered</b><span style="color:var(--allow)">yes, via '+esc(r.transport||'connector')+
+      '</span><b>to</b><span>'+esc(r.to)+'</span></div>';
+  if(s.tool==='draft_email'||s.tool==='create_action_plan')
+    return '<div class="kv"><b>artefact</b><span>'+esc(r.draft_id)+'</span><b>status</b><span style="color:var(--gate)">'+
+      esc(r.status||'draft').replace(/_/g,' ')+'</span></div><div class="note">Held for human review. Nothing has left the building.</div>';
+  if(s.tool==='recall_account_history')
+    return '<div class="kv"><b>timeline</b><span>'+(r.timeline?r.timeline.length:0)+' events</span><b>durable facts</b><span>'+
+      (r.facts?r.facts.length:0)+'</span></div>';
+  return '<div class="kv">'+Object.entries(r).slice(0,5).map(([k,v])=>'<b>'+k.replace(/_/g,' ')+'</b><span>'+
+    esc(typeof v==='object'?JSON.stringify(v).slice(0,80):v)+'</span></div>').join('')+'</div>';
+}
+
+function gateBody(s,i){
+  const mail=SC.draft_email&&s.tool==='send_email'?SC.draft_email:null;
+  return '<div class="kv"><b>risk class</b><span style="color:var(--gate)">'+
+    (s.tool==='send_email'?'external communication':'commercial')+'</span><b>approval</b><span>'+esc(s.approval_id||'raised')+'</span>'+
+    (s.tool==='request_commercial_concession'?'<b>control</b><span>two distinct approvers</span>':'')+'</div>'+
+    (mail?'<div class="mail"><div class="to"><b>To</b> '+esc(mail.to)+' · <b>Subject</b> '+esc(mail.subject)+
+      '</div><div class="body">'+esc(mail.body)+'</div></div>':'')+
+    '<div class="decide"><button class="btn ok" id="ap'+i+'">Approve</button><button class="btn no" id="rj'+i+'">Reject</button>'+
+    '<span class="note">Bound to this exact payload. Change one character of the recipient and it is refused.</span></div>';
+}
+
+function decide(i,yes){
+  const el=document.getElementById('body'+i);
+  if(yes){
+    const a=SC.approved_step;
+    el.innerHTML+='<div class="kv" style="margin-top:8px"><b>approved by</b><span>'+esc(SC.approver||'a second human')+
+      '</span><b>result</b><span style="color:var(--allow)">executed'+(a&&a.result?' · '+esc(a.result.transport):'')+'</span></div>';
+    core.setState({mode:'working',accent:css('--allow')});core.firePulse(10);
+    document.getElementById('r-cap').textContent='executed';
+    narrate('<b>Approved and executed.</b> The audit log now carries who asked, who approved, exactly what was sent and when, hash chained so it cannot be quietly edited.');
+  }else{
+    el.innerHTML+='<div class="note" style="margin-top:8px;color:var(--deny)">Rejected. Nothing was sent. The rejection is audited alongside the request, so the decision not to act is as traceable as the decision to act.</div>';
+    core.setState({mode:'idle',accent:css('--deny')});
+    document.getElementById('r-cap').textContent='stood down';
+    narrate('<b>Rejected, and nothing happened.</b> That is the point. The agent prepared the work, a human made the call, and both facts are on the record.');
+  }
+  showAudit();document.getElementById('play').disabled=false;
+}
+
+/* ---------- playback ---------- */
+function advance(){
+  if(!SC||idx>=SC.steps.length){finish();return;}
+  const s=SC.steps[idx];
+  core.setState({mode:'working',accent:s.verdict==='needs_approval'?css('--gate'):css('--gold')});
+  core.firePulse(5);
+  countTo(document.getElementById('r-big'),Math.round((idx+1)/SC.steps.length*100),.6);
+  document.getElementById('r-cap').textContent=s.verdict==='needs_approval'?'awaiting approval':'step '+(idx+1)+' of '+SC.steps.length;
+  narrate(esc(SAY[s.tool]||title(s.tool)));
+  renderStep(idx);
+  document.getElementById('prog').style.width=((idx+1)/SC.steps.length*100)+'%';
+  idx++;
+  if(s.verdict==='needs_approval'){stop();document.getElementById('play').disabled=true;return;}
+  if(playing)timer=setTimeout(advance,1750/speed);
+  else if(idx>=SC.steps.length)finish();
+}
+function finish(){
+  stop();
+  if(!SC.steps.some(s=>s.verdict==='needs_approval')){
+    core.setState({mode:'idle',accent:css('--allow')});
+    document.getElementById('r-cap').textContent='complete';
+    narrate('<b>Done.</b> '+esc(SC.outcome)+' Every number came from the deterministic engines and the governed runner. A language model would narrate this, it would not compute any of it.');
+    showAudit();
+  }
+  document.getElementById('play').textContent='Run again';
+}
+function play(){ if(!SC)return; if(idx>=SC.steps.length)load(SC.id);
+  playing=true;document.getElementById('play').textContent='Pause';advance();}
+function stop(){playing=false;clearTimeout(timer);const p=document.getElementById('play');if(p&&idx>0&&idx<(SC?SC.steps.length:0))p.textContent='Resume';}
+document.getElementById('play').onclick=()=>playing?stop():play();
+document.getElementById('step').onclick=()=>{stop();advance();};
+document.getElementById('reset').onclick=()=>SC&&load(SC.id);
+document.getElementById('speed').onclick=e=>{speed=speed===1?2:speed===2?4:1;e.currentTarget.textContent=speed+'x';};
+addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();playing?stop():play();}
+  if(e.key==='ArrowRight'){stop();advance();}});
+
+function showAudit(){
+  const d=document.createElement('div');d.className='frame audit card';
+  d.innerHTML='<div class="lbl">Audit trail · hash chained</div><div style="margin-top:8px">'+
+    SIM.audit.slice(-8).map(a=>'<div class="arow"><span class="hash">'+a.seq+'</span><span>'+esc(a.actor)+' · '+
+    esc(a.action||a.event)+'</span><span class="hash">'+esc(a.prev)+'→'+esc(a.hash)+'</span></div>').join('')+'</div>'+
+    '<div class="note" style="margin-top:8px;color:var(--allow)">'+esc(SIM.audit_verified.detail)+
+    '. Any edit or deletion breaks the chain and is detected.</div>';
+  document.getElementById('detail').appendChild(d);
+  if(window.gsap&&!REDUCED)gsap.to(d,{opacity:1,y:0,duration:.5,startAt:{y:14}});else d.style.opacity=1;
+  d.scrollIntoView({behavior:REDUCED?'auto':'smooth',block:'end'});
+}
+boot();
+</script></body></html>

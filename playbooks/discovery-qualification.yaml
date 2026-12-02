@@ -1,0 +1,30 @@
+id: discovery-qualification
+name: Discovery and qualification
+objective: Qualify a deal on evidence rather than optimism, and capture what delivery will need before the contract exists.
+triggers: [new opportunity, qualification below 60, stage entered discovery]
+entry_criteria: [an opportunity record exists with a named account]
+exit_criteria: [eight dimensions evidenced or explicitly accepted as risks, baseline captured, promises documented]
+guidance: |
+  Ask about the cost of the current state before describing anything you sell. Ask what has
+  failed here before with other vendors, because the organisation's history predicts your
+  failure modes better than your own playbook. Capture the baseline during discovery: it is
+  almost impossible to reconstruct later and completely impossible to reconstruct credibly.
+  Write down every verbal commitment, since that is what the relationship will be judged
+  against and it is never in the contract. A dimension marked unknown is a finding, not an
+  embarrassment, and a deal below 60 is one to qualify rather than one to forecast.
+steps:
+  - tool: score_opportunity
+    why: establish what is evidenced and what is assumed
+  - tool: build_discovery_agenda
+    why: build the next conversation from what is actually missing
+  - tool: search_knowledge
+    arguments: {query: "industry blockers, security review, procurement, comparable deals"}
+    why: bring the industry pack and any prior experience with this buyer type
+  - tool: create_action_plan
+    arguments: {objective: "Close the qualification gaps before the next stage gate", horizon_days: 21}
+    why: gaps become dated owned actions
+escalate_if:
+  - close date inside 30 days with qualification below 70
+  - no economic buyer identified at any stage beyond discovery
+  - security or regulatory review required with no mapped path
+measure: [qualification score at stage gate, slipped close dates, handover completeness downstream]

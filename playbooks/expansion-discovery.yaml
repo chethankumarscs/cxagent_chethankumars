@@ -1,0 +1,32 @@
+id: expansion-discovery
+name: Expansion discovery
+objective: Find expansion that is credible because the existing footprint is healthy, and disqualify the rest.
+triggers: [seat saturation, module whitespace, department whitespace, usage above plan, corporate event]
+entry_criteria: [health score at or above the healthy band, documented value evidence exists]
+exit_criteria: [qualified opportunity with a named sponsor and a business case, or documented disqualification]
+guidance: |
+  Selling more into an account that is not succeeding manufactures churn with a larger
+  number attached. Check health and value evidence first, and be willing to disqualify.
+  Depth before breadth: a team using three capabilities well is a better foundation than six
+  teams using one badly. Use the deep team as the internal reference, because peer evidence
+  converts inside an organisation where vendor claims do not. Raise it when value is visible
+  and recent.
+steps:
+  - tool: compute_health_score
+    why: qualify or disqualify before anything else
+  - tool: measure_value_realisation
+    why: expansion without proven value is a price increase in disguise
+  - tool: find_expansion_opportunities
+    why: identify the credible paths and their estimated value
+  - tool: map_stakeholders
+    why: determine who sponsors this and who funds it
+  - tool: search_knowledge
+    arguments: {query: "roadmap requests, unmet needs, other departments, growth plans, hiring"}
+    why: find demand the customer has already expressed
+  - tool: create_action_plan
+    arguments: {objective: "Qualify and develop the strongest expansion path", horizon_days: 60}
+    why: one path developed properly beats three pursued loosely
+escalate_if:
+  - health is below healthy and expansion is still being pursued
+  - the expansion depends on a roadmap item that is not committed
+measure: [qualified pipeline created, conversion rate, health 90 days after expansion]

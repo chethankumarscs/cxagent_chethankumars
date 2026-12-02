@@ -1,0 +1,37 @@
+id: escalation-response
+name: Escalation response
+objective: Contain a live escalation, restore trust, and convert the incident into evidence of reliability.
+triggers: [open_sev1, escalation flagged, missed commitment, contractual remedy mentioned]
+entry_criteria: [customer has escalated, or a severity 1 issue is open]
+exit_criteria: [issue resolved or mitigated, written post incident review delivered, corrective actions owned]
+guidance: |
+  Communication failure damages trust more than the outage does. Commit to an update time
+  and meet it exactly, even when there is nothing new to report. Give the customer a named
+  owner. Be honest about what is unknown: a wrong cause stated confidently is far worse
+  than an acknowledged uncertainty. Deliver the post incident review whether or not they
+  ask for it, then follow up as each corrective action completes, which is the step almost
+  every vendor skips and the one that actually rebuilds trust.
+steps:
+  - tool: get_account
+    why: contractual service levels and account context
+  - tool: search_knowledge
+    arguments: {query: "service level agreement, response time, service credits, remedies", doc_type: contract}
+    why: know the commitments before the customer quotes them
+  - tool: detect_risk_signals
+    why: understand whether this is isolated or the latest in a pattern
+  - tool: recall_account_history
+    why: a repeat failure needs a different response from a first one
+  - tool: map_stakeholders
+    why: identify who must be communicated with at which level
+  - tool: draft_email
+    arguments: {purpose: "Escalation acknowledgement with named owner, update cadence and next update time", tone: direct}
+    why: first communication inside the response target
+  - tool: create_action_plan
+    arguments: {objective: "Containment, resolution and written post incident review", horizon_days: 14}
+    why: a dated plan the customer can hold you to
+escalate_if:
+  - severity 1 open beyond 24 hours
+  - a previously remediated failure has recurred
+  - legal, regulatory or contractual remedy is mentioned
+  - safety relevant impact in a regulated environment
+measure: [time to first communication, update commitments met, post incident review delivered within 5 days, health recovery at 60 days]

@@ -1,0 +1,31 @@
+id: support-triage
+name: Support triage and pattern detection
+objective: Resolve the ticket in front of you and find the systemic cause behind it.
+triggers: [ticket volume spike, repeat issue, severity escalation, low CSAT]
+entry_criteria: [support history available for the account]
+exit_criteria: [issue classified, pattern identified or ruled out, systemic signal routed]
+guidance: |
+  A single ticket is a data point. A pattern across accounts is a product, process or
+  enablement problem, and escalating the pattern is worth more than closing the ticket.
+  Check the boring causes first: expired credentials, certificate expiry, quota exhaustion,
+  a changed permission, a release. Reopen rate is the most underused signal in support,
+  because it means the fix did not fix it. Quantify themes by revenue affected and segment,
+  never by mention count alone.
+steps:
+  - tool: get_account
+    why: entitlement, contractual service levels and history
+  - tool: detect_risk_signals
+    why: separate an isolated issue from a deteriorating account
+  - tool: search_knowledge
+    arguments: {query: "known issues, release notes, prior incidents, workarounds"}
+    why: most incidents are change induced and already documented somewhere
+  - tool: recall_account_history
+    why: a repeat failure needs a different response from a first one
+  - tool: propose_fact
+    arguments: {subject: "support_pattern", content: "Recurring theme observed, review for systemic cause"}
+    why: patterns enter memory only after a human confirms them
+escalate_if:
+  - the same root cause appears across three or more accounts
+  - a previously remediated failure has recurred
+  - severity 1 open beyond the contractual response target
+measure: [repeat ticket rate, reopen rate, systemic issues routed to product, CSAT trend]

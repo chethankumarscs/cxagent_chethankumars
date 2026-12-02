@@ -1,0 +1,133 @@
+# Copy to agent.yaml and edit, or let `cxagent init` generate it from an interview.
+# Everything here is tenant scoped. One file per tenant, or one row per tenant in the DB.
+
+tenant:
+  id: acme-tenant
+  name: Acme Analytics
+  region: IN                      # primary operating region, drives defaults below
+  data_residency: in              # in | eu | us | gcc | local
+  locale: en-IN
+  timezone: Asia/Kolkata
+  fiscal_year_start: "04-01"
+
+agent:
+  name: Vera                      # the agent's name, chosen by the user
+  persona: >
+    Direct, warm, commercially literate. Leads with the answer. Flags risk early.
+    Writes the way a senior director writes: short sentences, no filler, no hedging
+    where evidence is clear, explicit hedging where it is not.
+  autonomy_level: copilot         # advisor | copilot | operator | autopilot
+  language: en
+  voice_enabled: true
+  briefing:
+    enabled: true
+    schedule: "0 8 * * 1-5"       # weekday mornings, tenant timezone
+    sections: [attention, meetings, risks, renewals, wins, asks]
+
+user:
+  name: ""
+  role: Customer Success Director
+  responsibilities: [portfolio_health, renewals, escalations, team_leadership]
+  portfolio_size: 40
+  reports_to: VP Customer Success
+  communication_preferences:
+    verbosity: concise
+    formatting: structured
+    challenge_me: true            # agent should push back, not agree reflexively
+
+business:
+  model: b2b_saas                 # b2b_saas | enterprise_software | services | hybrid | marketplace
+  acv_band: mid_market            # smb | mid_market | enterprise | strategic
+  contract_terms: [annual, multi_year]
+  billing_model: subscription_per_seat
+  products:
+    - name: Core Platform
+      type: platform
+      deployment: cloud
+    - name: Enterprise Connector
+      type: integration
+      deployment: hybrid
+  industries_served: [healthcare, financial_services]
+  regions_served: [IN, AE, SA, QA]
+
+customers:
+  segments:
+    - id: strategic
+      definition: "ARR >= 250000 or named logo"
+      coverage: named_csm
+      touch_model: high_touch
+      qbr_cadence_days: 90
+    - id: enterprise
+      definition: "ARR 75000 to 249999"
+      coverage: named_csm
+      touch_model: high_touch
+      qbr_cadence_days: 180
+    - id: growth
+      definition: "ARR 15000 to 74999"
+      coverage: pooled
+      touch_model: tech_touch_plus
+      qbr_cadence_days: 365
+    - id: velocity
+      definition: "ARR < 15000"
+      coverage: digital
+      touch_model: tech_touch
+
+lifecycle:
+  stages: [handover, implementation, onboarding, adoption, value, renewal, expansion, advocacy, offboarding]
+  stage_owners:
+    handover: [account_executive, csm]
+    implementation: [implementation_consultant, solutions_architect]
+    onboarding: [onboarding_specialist, csm]
+    adoption: [csm, enablement]
+    value: [csm, value_engineer]
+    renewal: [renewal_manager, csm]
+    expansion: [account_manager, csm]
+    advocacy: [advocacy_manager, csm]
+    offboarding: [csm, support]
+
+metrics:
+  north_star: net_revenue_retention
+  targets:
+    nrr: 115
+    grr: 92
+    logo_retention: 95
+    time_to_first_value_days: 30
+    time_to_full_adoption_days: 90
+    csat: 4.5
+    nps: 45
+    support_first_response_hours: 4
+    qbr_completion_rate: 90
+  health_weights:               # must sum to 1.0, validated at load
+    product_usage: 0.30
+    outcome_attainment: 0.20
+    relationship_strength: 0.20
+    support_experience: 0.15
+    commercial_signals: 0.15
+
+escalation:
+  severity_matrix: default      # see knowledge/domains/12-escalation-and-incident.md
+  internal_channels:
+    sev1: [oncall_pager, cs_leader, product_leader]
+    sev2: [support_lead, csm]
+    sev3: [support_queue]
+  response_targets_hours: {sev1: 0.5, sev2: 4, sev3: 24}
+  auto_notify_on: [sev1, churn_signal, sponsor_change, security_incident]
+
+knowledge:
+  sources:
+    - type: local_directory
+      path: ./data/knowledge
+      refresh: daily
+  retention_days: 1095
+  pii_mode: redact_on_ingest    # off | detect | redact_on_ingest | block
+  conflict_policy: prefer_recent_authoritative
+
+integrations:
+  enabled: []                   # populated by `cxagent integrations add`
+
+privacy:
+  send_customer_data_to_model: true
+  anonymise_person_names_in_prompts: false
+  allowed_model_regions: [any]  # or [in], [eu] etc. The router enforces this.
+  audit_retention_days: 2555    # 7 years
+  right_to_erasure: enabled

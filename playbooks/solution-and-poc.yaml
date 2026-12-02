@@ -1,0 +1,30 @@
+id: solution-and-poc
+name: Solution design and proof of concept
+objective: Design a solution that delivery can actually build, and run a POC that ends.
+triggers: [stage entered solutioning, POC requested, technical evaluation]
+entry_criteria: [requirements stated, technical stakeholder identified]
+exit_criteria: [solution outline agreed, POC exit criteria signed, delivery risks named]
+guidance: |
+  A proof of concept without written exit criteria is an unpaid implementation that never
+  ends. Before any engineering time is committed, agree what must be true at the end, who
+  judges it, by when, and what happens commercially if it passes. Scope the POC to the
+  narrowest thing that proves the contested point, because proving everything proves
+  nothing and takes three times as long. Design for the operator rather than the demo, and
+  never design a solution whose ongoing operation depends on one named individual on either
+  side, because that person will leave.
+steps:
+  - tool: score_opportunity
+    why: a solution designed on unqualified assumptions is rework
+  - tool: design_solution_outline
+    why: stated requirements, integration surface, constraints and the open questions
+  - tool: search_knowledge
+    arguments: {query: "integration patterns, peak volume, identity, change control, prior failures"}
+    why: the technical history matters more than the technical ideal
+  - tool: create_action_plan
+    arguments: {objective: "POC exit criteria, owners and dates agreed in writing", horizon_days: 14}
+    why: no engineering time before the criteria are signed
+escalate_if:
+  - POC starting with no agreed success criteria
+  - a requirement depends on a roadmap item that is not committed
+  - integration ownership at failure time is undefined
+measure: [POC conversion rate, days from POC start to decision, delivery variance against the outline]

@@ -1,0 +1,38 @@
+id: renewal-motion
+name: Renewal motion
+objective: Run the renewal from 120 days out so that the final 30 days are paperwork rather than negotiation.
+triggers: [renewal within 120 days, renewal_conversation_started is false]
+entry_criteria: [active contract with a known renewal date]
+exit_criteria: [renewal signed, or a documented decision not to pursue]
+guidance: |
+  Starting late is the main cause of avoidable discounting. The customer's leverage grows
+  every week you delay. Identify the economic buyer early: a renewal negotiated with a
+  champion who cannot sign is a delay, not a forecast. Ask what procurement requires before
+  procurement appears. Never negotiate against yourself by improving your own offer without
+  a counter, and trade rather than concede on every point. Raise expansion when value is
+  visible, not at the renewal table, where it reads as a price increase.
+steps:
+  - tool: get_account
+    why: commercial terms and timeline
+  - tool: forecast_renewal
+    why: explainable probability, blockers and required actions
+  - tool: measure_value_realisation
+    why: the evidence the renewal will be defended with
+  - tool: map_stakeholders
+    why: confirm the economic buyer and the decision path
+  - tool: detect_risk_signals
+    why: identify what must be resolved before the proposal
+  - tool: search_knowledge
+    arguments: {query: "contract terms, notice period, uplift, auto renewal, procurement process", doc_type: contract}
+    why: know the mechanics exactly, including the notice deadline
+  - tool: find_expansion_opportunities
+    why: decide whether expansion belongs in this conversation at all
+  - tool: create_action_plan
+    arguments: {objective: "Renewal close plan from today to signature", horizon_days: 120}
+    why: a dated plan working backwards from the renewal date
+escalate_if:
+  - competitive evaluation is active
+  - renewal inside 60 days with no sponsor access
+  - any discount beyond the standard approval threshold is required
+  - notice period deadline is within 30 days and intent is unconfirmed
+measure: [renewal closed, discount given, days from first conversation to signature, forecast accuracy]

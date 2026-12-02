@@ -1,0 +1,23 @@
+id: portfolio-review
+name: Weekly portfolio review
+objective: Direct limited attention to the accounts where it changes an outcome.
+triggers: [weekly cadence, start of week]
+entry_criteria: [accounts synced and health refreshed]
+exit_criteria: [ranked list with one specific action per account needing attention]
+guidance: |
+  Triage by risk severity multiplied by revenue at stake and time to impact, never by inbox
+  order. Running a portfolio reactively serves the loudest customer rather than the one with
+  the most revenue at risk. For each account needing attention, produce one specific action
+  with an owner and a date, not a list of observations. Silence on a strategic account is
+  absence of information, not evidence of health, and should rank as a risk.
+steps:
+  - tool: portfolio_triage
+    arguments: {limit: 15}
+    why: rank the book by what actually needs attention
+  - tool: list_accounts
+    arguments: {renewal_within_days: 120}
+    why: nothing inside the renewal window should be unworked
+escalate_if:
+  - any account moves into the critical band
+  - total ARR at risk exceeds the quarterly tolerance
+measure: [accounts actioned, risks resolved before they became escalations, forecast accuracy]

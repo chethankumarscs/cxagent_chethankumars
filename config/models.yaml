@@ -1,0 +1,226 @@
+# Model registry and routing policy.
+#
+# IMPORTANT: model identifiers move fast. The IDs below are defaults captured on the
+# date in `registry_verified_on`. They are a starting point, not a source of truth.
+# Run `cxagent doctor --models` to query each configured provider's live model list and
+# rewrite this file's `available` sections. Never hardcode a model ID in application code.
+
+registry_verified_on: "2026-12-02"
+verification_note: >
+  Provider catalogues changed repeatedly through 2026. Treat any ID here as unverified
+  until `cxagent doctor --models` confirms it against the provider endpoint.
+
+providers:
+
+  anthropic:
+    kind: anthropic
+    base_url: https://api.anthropic.com
+    api_key_env: ANTHROPIC_API_KEY
+    api_version: "2023-06-01"
+    supports: [chat, tools, vision, streaming, long_context, prompt_caching]
+    embeddings: false          # use a dedicated embedding provider
+    default: claude-sonnet-5-5
+    available:
+      - id: claude-opus-5-5
+        class: frontier
+        notes: deepest reasoning, highest cost
+      - id: claude-opus-5
+        class: frontier
+      - id: claude-sonnet-5-5
+        class: balanced
+        notes: default workhorse for most CX tasks
+      - id: claude-haiku-5-5
+        class: fast
+        notes: classification, extraction, routing
+
+  openai:
+    kind: openai_compatible
+    base_url: https://api.openai.com/v1
+    api_key_env: OPENAI_API_KEY
+    supports: [chat, tools, vision, streaming, embeddings]
+    embeddings: true
+    embedding_model: text-embedding-3-large
+    default: gpt-6-sol
+    available:
+      - id: gpt-6-astra
+        class: frontier
+      - id: gpt-6-sol
+        class: balanced
+      - id: gpt-6-luna
+        class: fast
+      - id: gpt-6.1-terra
+        class: fast
+    deprecation_watch:
+      - note: "gpt-5, gpt-5-pro, o3 and o3-pro were scheduled for shutdown on 2026-12-11"
+      - note: "gpt-4.1-mini and gpt-4o-mini were scheduled for shutdown on 2027-01-14"
+
+  google:
+    kind: openai_compatible          # Gemini exposes an OpenAI compatible endpoint
+    base_url: https://generativelanguage.googleapis.com/v1beta/openai
+    api_key_env: GEMINI_API_KEY
+    supports: [chat, tools, vision, streaming, embeddings, long_context]
+    embeddings: true
+    embedding_model: text-embedding-004
+    default: gemini-3.8-flash
+    available:
+      - id: gemini-4-hydrogen
+        class: frontier
+      - id: gemini-3.8-flash
+        class: balanced
+      - id: gemini-3.1-flash-lite
+        class: fast
+
+  mistral:
+    kind: openai_compatible
+    base_url: https://api.mistral.ai/v1
+    api_key_env: MISTRAL_API_KEY
+    supports: [chat, tools, streaming, embeddings]
+    embeddings: true
+    embedding_model: mistral-embed
+    default: mistral-medium-latest
+    available:
+      - id: mistral-large-latest
+        class: frontier
+      - id: mistral-medium-latest
+        class: balanced
+      - id: mistral-small-latest
+        class: fast
+
+  deepseek:
+    kind: openai_compatible
+    base_url: https://api.deepseek.com/v1
+    api_key_env: DEEPSEEK_API_KEY
+    supports: [chat, tools, streaming]
+    embeddings: false
+    default: deepseek-chat
+    available:
+      - id: deepseek-reasoner
+        class: frontier
+      - id: deepseek-chat
+        class: balanced
+
+  groq:
+    kind: openai_compatible
+    base_url: https://api.groq.com/openai/v1
+    api_key_env: GROQ_API_KEY
+    supports: [chat, tools, streaming]
+    embeddings: false
+    default: llama-3.3-70b-versatile
+    available:
+      - id: llama-3.3-70b-versatile
+        class: balanced
+      - id: llama-3.1-8b-instant
+        class: fast
+
+  ollama:
+    kind: ollama
+    base_url: http://localhost:11434
+    api_key_env: null
+    supports: [chat, tools, streaming, embeddings, local]
+    embeddings: true
+    embedding_model: nomic-embed-text
+    default: llama3.1:8b
+    data_residency: local
+    available:
+      - id: llama3.1:8b
+        class: fast
+      - id: qwen2.5:14b
+        class: balanced
+      - id: mistral:7b
+        class: fast
+
+  # Any OpenAI compatible gateway: vLLM, LM Studio, OpenRouter, Together, Azure OpenAI,
+  # Bedrock proxies, enterprise LLM gateways. Point base_url at it and set the key env var.
+  custom_openai_compatible:
+    kind: openai_compatible
+    base_url: ${CUSTOM_LLM_BASE_URL}
+    api_key_env: CUSTOM_LLM_API_KEY
+    supports: [chat, tools, streaming]
+    embeddings: false
+    default: ${CUSTOM_LLM_MODEL}
+    available: []
+
+  # Deterministic, offline provider. Used by tests, demos and CI. No network, no keys.
+  echo:
+    kind: echo
+    supports: [chat, embeddings, local, offline]
+    embeddings: true
+    default: echo-1
+
+# ---------------------------------------------------------------------------
+# Task routing. Each task class names an ordered list of provider:model targets.
+# The router tries them in order and falls back on error, rate limit or budget breach.
+# ---------------------------------------------------------------------------
+routing:
+  default: [anthropic:claude-sonnet-5-5, openai:gpt-6-sol, echo:echo-1]
+
+  tasks:
+    reasoning_deep:            # renewal risk, root cause, strategy, negotiation prep
+      targets: [anthropic:claude-opus-5-5, openai:gpt-6-astra, anthropic:claude-sonnet-5-5]
+      max_output_tokens: 4000
+    drafting:                  # emails, QBR narrative, plans, exec summaries
+      targets: [anthropic:claude-sonnet-5-5, openai:gpt-6-sol, mistral:mistral-medium-latest]
+    classification:            # intent, sentiment, ticket triage, tagging
+      targets: [anthropic:claude-haiku-5-5, openai:gpt-6-luna, groq:llama-3.1-8b-instant]
+      max_output_tokens: 300
+    extraction:                # entities, commitments, dates from transcripts
+      targets: [anthropic:claude-haiku-5-5, openai:gpt-6-luna]
+      max_output_tokens: 2000
+    rerank:                    # retrieval reranking
+      targets: [anthropic:claude-haiku-5-5, groq:llama-3.1-8b-instant]
+      max_output_tokens: 200
+    bulk_summarise:            # overnight batch work, cost sensitive
+      targets: [groq:llama-3.3-70b-versatile, anthropic:claude-haiku-5-5]
+    sensitive_local:           # anything that must not leave the premises
+      targets: [ollama:qwen2.5:14b]
+      require_local: true
+    embedding:
+      targets: [openai:text-embedding-3-large, ollama:nomic-embed-text, echo:hash-256]
+
+# ---------------------------------------------------------------------------
+# Access modes. Consumer chat subscriptions are NOT API access.
+# ---------------------------------------------------------------------------
+access_modes:
+  api_key:
+    description: Direct provider API with a billed key. Full programmatic capability.
+    supported: true
+  cloud_gateway:
+    description: Azure OpenAI, AWS Bedrock, Google Vertex, enterprise LLM gateways.
+    supported: true
+    note: Configure as custom_openai_compatible or add a provider adapter.
+  local:
+    description: Ollama, vLLM, LM Studio. No data leaves the host.
+    supported: true
+  consumer_subscription:
+    description: >
+      Consumer chat products and in product assistants (for example a chat only plan,
+      an in app bot, or a companion persona feature). These generally do NOT grant API
+      access, cannot be called programmatically, and must not be assumed to be available
+      to this framework.
+    supported: false
+    guidance: >
+      If a user says "I already pay for the chat app", explain that a separate API key or a
+      local model is required for agentic execution, and offer the local Ollama path as the
+      zero marginal cost option.
+
+# ---------------------------------------------------------------------------
+# Cost control
+# ---------------------------------------------------------------------------
+budget:
+  currency: USD
+  daily_limit_per_tenant: 25.00
+  monthly_limit_per_tenant: 500.00
+  per_request_ceiling: 1.00
+  on_breach: downgrade_then_block   # downgrade to the cheapest target, then refuse
+  track_by: [tenant, user, task_class, agent]
+  # Approximate rates, in USD per million tokens. Verify with your provider.
+  rates:
+    "anthropic:claude-opus-5-5": {input: 15.0, output: 75.0}
+    "anthropic:claude-sonnet-5-5": {input: 3.0, output: 15.0}
+    "anthropic:claude-haiku-5-5": {input: 0.8, output: 4.0}
+    "openai:gpt-6-astra": {input: 10.0, output: 40.0}
+    "openai:gpt-6-sol": {input: 2.5, output: 10.0}
+    "openai:gpt-6-luna": {input: 0.3, output: 1.2}
+    "groq:llama-3.3-70b-versatile": {input: 0.59, output: 0.79}
+    "ollama:*": {input: 0.0, output: 0.0}
+    "echo:*": {input: 0.0, output: 0.0}

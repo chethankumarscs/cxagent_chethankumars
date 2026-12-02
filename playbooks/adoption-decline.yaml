@@ -1,0 +1,33 @@
+id: adoption-decline
+name: Adoption decline diagnosis
+objective: Find the real cause of a usage decline before spending anything on fixing the wrong thing.
+triggers: [usage_decline >= 15%, low_utilisation, feature abandonment]
+entry_criteria: [measurable decline over at least two periods]
+exit_criteria: [cause identified and evidenced, intervention chosen with an owner and a date]
+guidance: |
+  Never launch training at an adoption decline before diagnosis. Most declines are a
+  performance problem, a staffing change, a process change on the customer side, or an
+  unresolved friction event, and training fixes none of those. Segment the decline first:
+  aggregate numbers almost always resolve to one team, one site or one workflow. Then check
+  what changed, including your own releases. Then talk to three actual users, not the
+  champion, and ask what they do instead now and why.
+steps:
+  - tool: get_account
+    why: usage figures and adoption breakdown
+  - tool: compute_health_score
+    why: quantify the decline and locate it by dimension
+  - tool: detect_risk_signals
+    why: surface correlated signals such as open issues or relationship decay
+  - tool: search_knowledge
+    arguments: {query: "release notes, incidents, outages, complaints, process change, training"}
+    why: look for a change that coincides with the decline
+  - tool: recall_account_history
+    why: check whether this has happened before and what worked then
+  - tool: create_action_plan
+    arguments: {objective: "Adoption recovery based on identified cause", horizon_days: 45}
+    why: one intervention matched to one diagnosed cause
+escalate_if:
+  - decline exceeds 40% in a single period
+  - the decline is in the team that justifies the business case
+  - a product defect is the cause and no fix date exists
+measure: [active users at 30 and 60 days, cause correctly identified in post review]

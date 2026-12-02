@@ -1,0 +1,38 @@
+id: qbr-preparation
+name: QBR and EBR preparation
+objective: Produce a business review that earns the next meeting, led by evidence and containing a specific ask.
+triggers: [qbr_due, executive meeting scheduled, cadence reached]
+entry_criteria: [account has an executive stakeholder and at least one documented outcome or a plan to establish one]
+exit_criteria: [pack assembled, evidence verified, asks defined, risks raised by us first]
+guidance: |
+  Lead with the outcome against the commitment, including when it is bad. Raise your own
+  problems before the customer does, because that is the strongest trust move available.
+  Every number needs provenance from a source the customer trusts. Ask the third value
+  question explicitly: has what matters to you changed since we agreed these outcomes. That
+  question is the most commonly skipped and the most common reason a vendor hitting all the
+  original targets still loses the renewal. Finish with few, specific asks that are within
+  the executive's power to grant.
+steps:
+  - tool: get_account
+    why: the facts
+  - tool: compute_health_score
+    why: current state with drivers
+  - tool: measure_value_realisation
+    why: evidence and, equally important, the evidence gaps
+  - tool: map_stakeholders
+    why: know the room and who needs convincing
+  - tool: detect_risk_signals
+    why: surface the issues we should raise first
+  - tool: forecast_renewal
+    why: understand the commercial position before the meeting, not after
+  - tool: find_expansion_opportunities
+    why: identify whether a forward view is credible on this account
+  - tool: recall_account_history
+    why: do not repeat a conversation or re-promise something already promised
+  - tool: build_qbr
+    arguments: {audience: executive}
+    why: assemble the pack from real data
+escalate_if:
+  - no documented outcomes exist and the renewal is within 120 days
+  - value evidence depends entirely on vendor telemetry with no customer source
+measure: [next meeting scheduled, asks granted, sponsor engagement after the review]

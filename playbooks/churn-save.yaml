@@ -1,0 +1,38 @@
+id: churn-save
+name: Churn save
+objective: Diagnose the real cause of an intent to leave and respond with a plan rather than a discount.
+triggers: [notice_given, competitor_evaluation, sustained critical health, downgrade requested]
+entry_criteria: [explicit or strong implicit signal that the customer intends to leave or reduce]
+exit_criteria: [retained with an agreed plan, or a clean documented exit]
+guidance: |
+  Diagnose before acting. The stated reason is usually price. The real reason is usually
+  value or service. Discounting a value churn buys one term and loses the next, so classify
+  the churn type first and match the play to it. Get to the economic buyer. Acknowledge the
+  specific failure and its impact on them, because generic apology reads as evasion. Offer a
+  written, dated plan with named owners on both sides, and change something visible within
+  two weeks: credibility comes from an early delivered commitment, not from the size of the
+  plan. Be willing to conclude that this account should not be saved and say so plainly.
+steps:
+  - tool: get_account
+    why: full commercial and relationship picture
+  - tool: detect_risk_signals
+    why: assemble the evidence of what actually went wrong
+  - tool: recall_account_history
+    why: identify the first detectable signal and what was done about it
+  - tool: measure_value_realisation
+    why: establish whether value was delivered, unproven, or genuinely absent
+  - tool: map_stakeholders
+    why: find the economic buyer and any remaining advocate
+  - tool: search_knowledge
+    arguments: {query: "complaints, escalations, missed commitments, notice period, termination terms"}
+    why: understand both the grievance and the contractual mechanics
+  - tool: forecast_renewal
+    why: quantify what is at stake
+  - tool: create_action_plan
+    arguments: {objective: "Save plan with visible two week commitment and decision checkpoint", horizon_days: 60}
+    why: a plan, not a concession
+escalate_if:
+  - always, on a strategic account
+  - any commercial concession is contemplated
+  - legal or contractual remedy is referenced
+measure: [retained or clean exit, churn type correctly classified at post mortem, concession given]

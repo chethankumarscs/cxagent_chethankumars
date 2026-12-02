@@ -1,0 +1,515 @@
+[
+  {
+    "account_id": "ACC-1001",
+    "name": "Northwind Health Group",
+    "segment": "strategic",
+    "industry": "healthcare",
+    "region": "AE",
+    "arr": 240000,
+    "currency": "USD",
+    "contract_start_date": "2025-03-02",
+    "renewal_date": "2027-02-08",
+    "contract_status": "active",
+    "payment_status": "current",
+    "lifecycle_stage": "value",
+    "onboarding_status": "complete",
+    "owner": "CSM-1",
+    "licensed_seats": 400,
+    "active_users_30d": 168,
+    "active_users_prev_30d": 244,
+    "weekly_active_users": 91,
+    "feature_adoption": {
+      "core_workflow": true,
+      "templates": true,
+      "mobile": false,
+      "analytics": false
+    },
+    "departments_using": [
+      "radiology"
+    ],
+    "departments_total": 4,
+    "success_criteria": [
+      {
+        "name": "Report turnaround time",
+        "metric": "hours",
+        "baseline": 48,
+        "target": 12,
+        "actual": 22,
+        "direction": "decrease",
+        "value_per_unit": 1200,
+        "evidence_source": "customer RIS export",
+        "attribution": "No other workflow change in the period, confirmed by the operations lead",
+        "status": "on_track",
+        "owner": "Operations Lead",
+        "due_date": "2027-01-11"
+      },
+      {
+        "name": "Clinician satisfaction",
+        "metric": "score",
+        "baseline": 3.1,
+        "target": 4.2,
+        "actual": 3.4,
+        "status": "at_risk",
+        "owner": "Radiology Lead"
+      }
+    ],
+    "stakeholders": [
+      {
+        "name": "R. Iyer",
+        "role": "Chief Information Officer",
+        "level": "executive",
+        "sentiment": "neutral",
+        "last_contact": "2026-08-14",
+        "notes": "Sponsor on paper, disengaged since the budget cycle"
+      },
+      {
+        "name": "S. Khan",
+        "role": "Radiology Lead",
+        "level": "manager",
+        "sentiment": "champion",
+        "last_contact": "2026-11-25",
+        "notes": "Drove the original business case"
+      },
+      {
+        "name": "T. Rao",
+        "role": "Director of IT Security",
+        "level": "director",
+        "sentiment": "negative",
+        "last_contact": "2026-10-02",
+        "notes": "Blocked the mobile rollout pending a security review"
+      }
+    ],
+    "tickets": [
+      {
+        "severity": "sev1",
+        "status": "open",
+        "created_at": "2026-11-18",
+        "escalated": true,
+        "subject": "Intermittent latency during peak reporting hours"
+      },
+      {
+        "severity": "2",
+        "status": "closed",
+        "created_at": "2026-11-10",
+        "resolved_at": "2026-11-14",
+        "reopen_count": 1
+      },
+      {
+        "severity": "3",
+        "status": "closed",
+        "created_at": "2026-11-05"
+      },
+      {
+        "severity": "3",
+        "status": "closed",
+        "created_at": "2026-11-02"
+      },
+      {
+        "severity": "2",
+        "status": "open",
+        "created_at": "2026-11-20"
+      },
+      {
+        "severity": "3",
+        "status": "closed",
+        "created_at": "2026-11-22"
+      }
+    ],
+    "csat": 3.2,
+    "nps": 10,
+    "executive_sponsor_engaged": false,
+    "renewal_conversation_started": false,
+    "budget_pressure": true,
+    "implementation_cost": 25000,
+    "previous_score": 74,
+    "multi_year_contract": false
+  },
+  {
+    "account_id": "ACC-1002",
+    "name": "Trident Logistics",
+    "segment": "enterprise",
+    "industry": "logistics",
+    "region": "IN",
+    "arr": 96000,
+    "currency": "USD",
+    "contract_start_date": "2026-02-05",
+    "renewal_date": "2027-07-30",
+    "contract_status": "active",
+    "payment_status": "current",
+    "lifecycle_stage": "adoption",
+    "onboarding_status": "complete",
+    "owner": "CSM-2",
+    "licensed_seats": 150,
+    "active_users_30d": 142,
+    "active_users_prev_30d": 128,
+    "weekly_active_users": 104,
+    "feature_adoption": {
+      "core_workflow": true,
+      "templates": true,
+      "mobile": true,
+      "analytics": false
+    },
+    "departments_using": [
+      "operations",
+      "finance"
+    ],
+    "departments_total": 3,
+    "success_criteria": [
+      {
+        "name": "Dispatch cycle time",
+        "metric": "minutes",
+        "baseline": 42,
+        "target": 25,
+        "actual": 24,
+        "direction": "decrease",
+        "value_per_unit": 900,
+        "evidence_source": "TMS dashboard",
+        "attribution": "Measured on the same route mix as the baseline quarter",
+        "status": "met"
+      },
+      {
+        "name": "Exception rate",
+        "metric": "percent",
+        "baseline": 8.0,
+        "target": 3.0,
+        "actual": 3.4,
+        "direction": "decrease",
+        "evidence_source": "weekly ops report",
+        "attribution": "Confirmed by ops manager",
+        "status": "on_track"
+      }
+    ],
+    "stakeholders": [
+      {
+        "name": "A. Desai",
+        "role": "VP Operations",
+        "level": "vp",
+        "sentiment": "champion",
+        "last_contact": "2026-11-27"
+      },
+      {
+        "name": "M. Pillai",
+        "role": "Head of Finance",
+        "level": "director",
+        "sentiment": "positive",
+        "last_contact": "2026-11-13"
+      },
+      {
+        "name": "K. Nair",
+        "role": "Dispatch Manager",
+        "level": "manager",
+        "sentiment": "champion",
+        "last_contact": "2026-11-29"
+      }
+    ],
+    "tickets": [
+      {
+        "severity": "3",
+        "status": "closed",
+        "created_at": "2026-11-07"
+      },
+      {
+        "severity": "3",
+        "status": "closed",
+        "created_at": "2026-10-23"
+      }
+    ],
+    "csat": 4.6,
+    "nps": 60,
+    "executive_sponsor_engaged": true,
+    "renewal_conversation_started": false,
+    "usage_above_plan_limit": true,
+    "implementation_cost": 12000,
+    "previous_score": 79,
+    "multi_year_contract": true
+  },
+  {
+    "account_id": "ACC-1003",
+    "name": "Cedar Financial",
+    "segment": "strategic",
+    "industry": "financial_services",
+    "region": "SA",
+    "arr": 310000,
+    "currency": "USD",
+    "contract_start_date": "2025-10-08",
+    "renewal_date": "2027-04-11",
+    "contract_status": "active",
+    "payment_status": "overdue",
+    "lifecycle_stage": "renewal",
+    "onboarding_status": "stalled",
+    "owner": "CSM-1",
+    "licensed_seats": 600,
+    "active_users_30d": 96,
+    "active_users_prev_30d": 150,
+    "weekly_active_users": 44,
+    "feature_adoption": {
+      "core_workflow": true,
+      "templates": false,
+      "mobile": false,
+      "analytics": false
+    },
+    "departments_using": [
+      "treasury"
+    ],
+    "departments_total": 6,
+    "success_criteria": [],
+    "stakeholders": [
+      {
+        "name": "H. Al Otaibi",
+        "role": "Head of Treasury Operations",
+        "level": "director",
+        "sentiment": "neutral",
+        "last_contact": "2026-10-15"
+      },
+      {
+        "name": "J. Fernandes",
+        "role": "Programme Manager",
+        "level": "manager",
+        "sentiment": "champion",
+        "last_contact": "2026-11-11"
+      }
+    ],
+    "tickets": [
+      {
+        "severity": "2",
+        "status": "open",
+        "created_at": "2026-10-30",
+        "escalated": true
+      },
+      {
+        "severity": "2",
+        "status": "closed",
+        "created_at": "2026-10-08",
+        "reopen_count": 2
+      }
+    ],
+    "csat": 2.9,
+    "nps": -20,
+    "executive_sponsor_engaged": false,
+    "renewal_conversation_started": false,
+    "competitor_evaluation": true,
+    "sponsor_changed_recently": true,
+    "champion_departed": false,
+    "implementation_cost": 60000,
+    "previous_score": 61,
+    "multi_year_contract": false
+  },
+  {
+    "account_id": "ACC-1004",
+    "name": "Meridian Treasury",
+    "segment": "strategic",
+    "industry": "financial_services",
+    "region": "GB",
+    "arr": 210000,
+    "currency": "USD",
+    "contract_start_date": "2026-05-06",
+    "renewal_date": "2027-05-06",
+    "contract_status": "active",
+    "payment_status": "current",
+    "lifecycle_stage": "adoption",
+    "onboarding_status": "complete",
+    "owner": "CSM-3",
+    "licensed_seats": 220,
+    "active_users_30d": 198,
+    "active_users_prev_30d": 171,
+    "weekly_active_users": 150,
+    "feature_adoption": {
+      "core_workflow": true,
+      "dual_control": true,
+      "analytics": true,
+      "mobile": false
+    },
+    "departments_using": [
+      "treasury",
+      "risk"
+    ],
+    "departments_total": 4,
+    "success_criteria": [
+      {
+        "name": "Reconciliation hours per week",
+        "metric": "hours",
+        "baseline": 64,
+        "target": 20,
+        "actual": 26,
+        "direction": "decrease",
+        "value_per_unit": 2600,
+        "evidence_source": "customer ops time study",
+        "attribution": "No headcount change in the period, confirmed by the operations director",
+        "status": "on_track"
+      }
+    ],
+    "stakeholders": [
+      {
+        "name": "L. Byrne",
+        "role": "Group Treasurer",
+        "level": "executive",
+        "sentiment": "champion",
+        "last_contact": "2026-11-23"
+      },
+      {
+        "name": "P. Okafor",
+        "role": "Head of Risk",
+        "level": "director",
+        "sentiment": "positive",
+        "last_contact": "2026-11-16"
+      }
+    ],
+    "tickets": [
+      {
+        "severity": "3",
+        "status": "closed",
+        "created_at": "2026-11-01"
+      }
+    ],
+    "csat": 4.4,
+    "nps": 50,
+    "executive_sponsor_engaged": true,
+    "renewal_conversation_started": false,
+    "implementation_cost": 40000,
+    "previous_score": 80,
+    "multi_year_contract": true
+  },
+  {
+    "account_id": "ACC-1005",
+    "name": "LuxeCart Omnichannel",
+    "segment": "enterprise",
+    "industry": "retail",
+    "region": "AE",
+    "arr": 96000,
+    "currency": "USD",
+    "contract_start_date": "2026-08-04",
+    "renewal_date": "2027-08-04",
+    "contract_status": "active",
+    "payment_status": "current",
+    "lifecycle_stage": "onboarding",
+    "onboarding_status": "stalled",
+    "owner": "CSM-2",
+    "licensed_seats": 80,
+    "active_users_30d": 22,
+    "active_users_prev_30d": 31,
+    "weekly_active_users": 14,
+    "feature_adoption": {
+      "core_workflow": true,
+      "automations": false,
+      "analytics": false
+    },
+    "departments_using": [
+      "support"
+    ],
+    "departments_total": 3,
+    "success_criteria": [],
+    "stakeholders": [
+      {
+        "name": "N. Haddad",
+        "role": "CX Director",
+        "level": "director",
+        "sentiment": "neutral",
+        "last_contact": "2026-10-25"
+      }
+    ],
+    "tickets": [
+      {
+        "severity": "2",
+        "status": "open",
+        "created_at": "2026-11-13",
+        "escalated": true
+      },
+      {
+        "severity": "3",
+        "status": "closed",
+        "created_at": "2026-11-08",
+        "reopen_count": 1
+      }
+    ],
+    "csat": 3.4,
+    "nps": 0,
+    "executive_sponsor_engaged": false,
+    "renewal_conversation_started": false,
+    "implementation_cost": 18000,
+    "previous_score": 66
+  },
+  {
+    "account_id": "ACC-1006",
+    "name": "Apex Industrial Robotics",
+    "segment": "enterprise",
+    "industry": "manufacturing",
+    "region": "DE",
+    "arr": 165000,
+    "currency": "USD",
+    "contract_start_date": "2025-06-30",
+    "renewal_date": "2027-01-03",
+    "contract_status": "active",
+    "payment_status": "current",
+    "lifecycle_stage": "renewal",
+    "onboarding_status": "complete",
+    "owner": "CSM-3",
+    "licensed_seats": 300,
+    "active_users_30d": 268,
+    "active_users_prev_30d": 259,
+    "weekly_active_users": 205,
+    "feature_adoption": {
+      "core_workflow": true,
+      "predictive": true,
+      "analytics": true,
+      "mobile": true
+    },
+    "departments_using": [
+      "maintenance",
+      "operations",
+      "quality"
+    ],
+    "departments_total": 4,
+    "success_criteria": [
+      {
+        "name": "Unplanned downtime hours",
+        "metric": "hours",
+        "baseline": 92,
+        "target": 40,
+        "actual": 38,
+        "direction": "decrease",
+        "value_per_unit": 40000,
+        "evidence_source": "plant historian",
+        "attribution": "Same line mix as the baseline quarter, confirmed by the plant manager",
+        "status": "met"
+      }
+    ],
+    "stakeholders": [
+      {
+        "name": "K. Richter",
+        "role": "VP Operations",
+        "level": "vp",
+        "sentiment": "champion",
+        "last_contact": "2026-11-28"
+      },
+      {
+        "name": "S. Vogel",
+        "role": "Maintenance Lead",
+        "level": "manager",
+        "sentiment": "champion",
+        "last_contact": "2026-11-30"
+      },
+      {
+        "name": "D. Albrecht",
+        "role": "CFO",
+        "level": "executive",
+        "sentiment": "neutral",
+        "last_contact": "2026-09-19"
+      }
+    ],
+    "tickets": [
+      {
+        "severity": "3",
+        "status": "closed",
+        "created_at": "2026-10-18"
+      }
+    ],
+    "csat": 4.7,
+    "nps": 62,
+    "executive_sponsor_engaged": true,
+    "renewal_conversation_started": true,
+    "usage_above_plan_limit": true,
+    "implementation_cost": 55000,
+    "previous_score": 85,
+    "multi_year_contract": false
+  }
+]

@@ -1,0 +1,230 @@
+[
+  {
+    "opportunity_id": "OPP-2001",
+    "name": "Meridian Treasury: real time settlement",
+    "account_name": "Meridian Treasury",
+    "industry": "financial_services",
+    "value": 210000,
+    "stage": "solutioning",
+    "close_date": "2027-01-15",
+    "owner": "AE-1",
+    "qualification": {
+      "metric": "evidenced",
+      "economic_buyer": "partial",
+      "decision_criteria": "evidenced",
+      "decision_process": "partial",
+      "pain": "evidenced",
+      "champion": "evidenced",
+      "competition": "partial",
+      "compliance": "unknown"
+    },
+    "competitor": "Incumbent treasury platform",
+    "security_review_required": true,
+    "poc_requested": true,
+    "requirements": [
+      "Sub second settlement confirmation",
+      "Dual control on every payment release",
+      "Full audit export"
+    ],
+    "integrations": [
+      "Core banking API",
+      "SWIFT gateway",
+      "Internal data warehouse"
+    ],
+    "constraints": [
+      "PCI DSS scope boundary",
+      "Change windows limited to Sunday 02:00 to 05:00"
+    ],
+    "business_problem": "Manual settlement reconciliation consumes two full time analysts and delays close",
+    "baselines": [
+      {
+        "metric": "reconciliation hours per week",
+        "value": 64,
+        "source": "ops time study"
+      }
+    ]
+  },
+  {
+    "opportunity_id": "OPP-2002",
+    "name": "Apex Robotics: plant telemetry triage",
+    "account_name": "Apex Industrial Robotics",
+    "industry": "manufacturing",
+    "value": 165000,
+    "stage": "qualification",
+    "close_date": "2027-02-28",
+    "owner": "AE-2",
+    "qualification": {
+      "metric": "partial",
+      "economic_buyer": "unknown",
+      "decision_criteria": "partial",
+      "decision_process": "unknown",
+      "pain": "evidenced",
+      "champion": "partial",
+      "competition": "unknown",
+      "compliance": "partial"
+    },
+    "no_decision_risk": true,
+    "requirements": [
+      "Edge collection from 14 plants",
+      "Predictive spare part alerts"
+    ],
+    "integrations": [
+      "OT historian",
+      "SAP PM"
+    ],
+    "constraints": [
+      "Air gapped plant network"
+    ],
+    "business_problem": "Unplanned downtime costs roughly 40k per hour across the line"
+  },
+  {
+    "opportunity_id": "OPP-2003",
+    "name": "LuxeCart: peak season deflection",
+    "account_name": "LuxeCart Omnichannel",
+    "industry": "retail",
+    "value": 96000,
+    "stage": "commercial",
+    "close_date": "2026-12-23",
+    "owner": "AE-1",
+    "qualification": {
+      "metric": "evidenced",
+      "economic_buyer": "evidenced",
+      "decision_criteria": "evidenced",
+      "decision_process": "evidenced",
+      "pain": "evidenced",
+      "champion": "evidenced",
+      "competition": "evidenced",
+      "compliance": "evidenced"
+    },
+    "documented_promises": [
+      "Go live before the November peak",
+      "Named implementation lead for the first 60 days"
+    ],
+    "implicit_success": "The CX director expects contact volume per order to fall, not just deflection rate to rise",
+    "commercial_structure": "Annual prepaid with a 15 percent volume break above 60k sessions",
+    "buying_committee": "CX Director signed, Head of Engineering championed, Finance objected on term length",
+    "competitor": "Status quo plus an in house build",
+    "baselines": [
+      {
+        "metric": "contacts per 1000 orders",
+        "value": 38,
+        "source": "customer BI export"
+      }
+    ],
+    "requirements": [
+      "Shopify Plus and NetSuite connectors",
+      "Peak traffic of 50k concurrent sessions"
+    ],
+    "integrations": [
+      "Shopify Plus",
+      "NetSuite"
+    ],
+    "constraints": [
+      "No code freeze exceptions in November"
+    ]
+  },
+  {
+    "opportunity_id": "OPP-2004",
+    "name": "NovaWave: outage deflection across 4M lines",
+    "account_name": "NovaWave Carrier",
+    "industry": "telecom",
+    "value": 310000,
+    "stage": "discovery",
+    "close_date": "2027-05-01",
+    "owner": "AE-3",
+    "qualification": {
+      "metric": "unknown",
+      "economic_buyer": "unknown",
+      "decision_criteria": "unknown",
+      "decision_process": "unknown",
+      "pain": "partial",
+      "champion": "unknown",
+      "competition": "unknown",
+      "compliance": "unknown"
+    },
+    "requirements": [
+      "Outage notification at cell site granularity"
+    ],
+    "integrations": [
+      "OSS inventory",
+      "Billing"
+    ],
+    "business_problem": "Outage call volume overwhelms the contact centre within ten minutes of an incident"
+  },
+  {
+    "opportunity_id": "OPP-2005",
+    "name": "ScholarGrid: student support automation",
+    "account_name": "ScholarGrid University",
+    "industry": "education",
+    "value": 84000,
+    "stage": "solutioning",
+    "close_date": "2027-02-02",
+    "owner": "AE-2",
+    "qualification": {
+      "metric": "partial",
+      "economic_buyer": "evidenced",
+      "decision_criteria": "partial",
+      "decision_process": "evidenced",
+      "pain": "evidenced",
+      "champion": "evidenced",
+      "competition": "partial",
+      "compliance": "partial"
+    },
+    "poc_requested": true,
+    "poc_success_criteria": [
+      "Deflect 30 percent of enrolment queries in a 4 week pilot"
+    ],
+    "requirements": [
+      "Term time peak handling",
+      "Accessibility compliance"
+    ],
+    "integrations": [
+      "Student information system"
+    ],
+    "constraints": [
+      "Public procurement framework"
+    ],
+    "business_problem": "Enrolment week support demand exceeds staffing by a factor of four"
+  },
+  {
+    "opportunity_id": "OPP-2006",
+    "name": "FreightPulse: cold chain exception routing",
+    "account_name": "FreightPulse Global",
+    "industry": "logistics",
+    "value": 128000,
+    "stage": "handover",
+    "close_date": "2026-11-26",
+    "owner": "AE-3",
+    "qualification": {
+      "metric": "evidenced",
+      "economic_buyer": "evidenced",
+      "decision_criteria": "evidenced",
+      "decision_process": "evidenced",
+      "pain": "evidenced",
+      "champion": "evidenced",
+      "competition": "evidenced",
+      "compliance": "partial"
+    },
+    "documented_promises": [
+      "Customs module included at no extra cost in year one"
+    ],
+    "commercial_structure": "Two year term with a 4 percent annual uplift",
+    "buying_committee": "COO signed, Head of Compliance raised residency questions",
+    "baselines": [
+      {
+        "metric": "cold chain exceptions per month",
+        "value": 210,
+        "source": "TMS export"
+      }
+    ],
+    "requirements": [
+      "Customs clearance workflow",
+      "Cold chain exception alerts"
+    ],
+    "integrations": [
+      "TMS",
+      "Customs broker API"
+    ],
+    "business_problem": "Cold chain exceptions spoil roughly 2 percent of shipments"
+  }
+]
