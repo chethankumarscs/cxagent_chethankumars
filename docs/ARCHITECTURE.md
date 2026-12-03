@@ -12,6 +12,8 @@
       ToolRunner ───────── RBAC → autonomy → approval binding → execute → verify → audit
          /    \
    Tool registry   Integrations ── connectors, MCP client (2026-07-28)
+       |
+   MCP server ──────────── exposes the same registry over stdio JSON-RPC, same governance
        /    \
   Domain engines   RAG ──── chunk → embed → hybrid retrieve → rerank → cite → conflicts
   (deterministic)   |

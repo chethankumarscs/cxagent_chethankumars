@@ -12,6 +12,7 @@
     cxagent audit [verify]           inspect the audit log
     cxagent eval                     run the evaluation suite
     cxagent serve                    start the HTTP API
+    cxagent mcp-serve                start the MCP server (stdio, JSON-RPC 2.0)
 """
 from __future__ import annotations
 
@@ -64,6 +65,8 @@ def main(argv: list[str] | None = None) -> int:
 
     p = sub.add_parser("serve")
     p.add_argument("--port", type=int, default=8000)
+
+    sub.add_parser("mcp-serve", help="start the MCP server over stdio")
 
     args = parser.parse_args(argv)
     if args.command == "init":
@@ -154,6 +157,12 @@ def _dispatch(args, rt) -> int:
         from .api.main import serve
 
         serve(rt, port=args.port)
+        return 0
+
+    if args.command == "mcp-serve":
+        from .mcp.server import serve_stdio
+
+        serve_stdio(rt)
         return 0
 
     return 1

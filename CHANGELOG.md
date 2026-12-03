@@ -3,6 +3,15 @@
 All notable changes to this project are documented here.
 Format loosely follows Keep a Changelog. Versioning is semantic.
 
+## [Unreleased]
+
+### Added
+- **MCP server** (`cxagent mcp-serve`, `src/cxagent/mcp/`): exposes the built in tool
+  registry over stdio JSON-RPC 2.0 (`initialize`, `tools/list`, `tools/call`), so any MCP
+  client gets the same 23 governed tools the runtime uses internally. Every call still
+  goes through `ToolRunner.run` — RBAC, autonomy and audit apply exactly as they do to an
+  internal agent call. `Dockerfile.mcp` packages it standalone.
+
 ## [1.1.0]
 
 ### Added

@@ -1,0 +1,29 @@
+FROM python:3.12-slim AS base
+
+# Non root by default. The agent reads customer data and should never run as root.
+RUN useradd --create-home --shell /bin/bash cxagent
+WORKDIR /app
+
+COPY pyproject.toml README.md ./
+COPY src ./src
+RUN pip install --no-cache-dir -e .
+
+COPY config ./config
+COPY knowledge ./knowledge
+COPY playbooks ./playbooks
+COPY agents ./agents
+COPY skills ./skills
+COPY adapters ./adapters
+COPY db ./db
+COPY data ./data
+COPY CLAUDE.md AGENTS.md ./
+
+RUN mkdir -p /app/data && chown -R cxagent:cxagent /app
+USER cxagent
+
+ENV PYTHONUNBUFFERED=1 CXAGENT_LOG_LEVEL=INFO
+
+# Speaks MCP as a stdio JSON-RPC 2.0 server (initialize, tools/list, tools/call),
+# exposing the same governed tool registry the agent runtime uses internally.
+# Run with `docker run -i` so stdin/stdout stay connected for the protocol.
+CMD ["python", "-m", "cxagent", "mcp-serve"]

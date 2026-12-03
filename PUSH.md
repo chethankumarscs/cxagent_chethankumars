@@ -89,5 +89,5 @@ Worth doing once before you announce it:
 cd /tmp && git clone https://github.com/chethankumarscs/ck-csos.git && cd ck-csos
 pip install -e .
 cxagent sync && cxagent brief
-make check          # 100 tests plus 10 evaluation checks
+make check          # 110 tests plus 10 evaluation checks
 ```

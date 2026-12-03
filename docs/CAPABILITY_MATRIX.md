@@ -62,6 +62,7 @@
 | Temporal awareness | complete | supersession with queryable history |
 | Tool registry with risk declaration | complete | registration fails without it |
 | MCP client | complete | 2026-07-28 stateless plus legacy fallback |
+| MCP server | complete | stdio JSON-RPC 2.0, exposes the governed tool registry (`cxagent mcp-serve`) |
 | Connectors | partial | base, REST, local files implemented; 25 configured with patterns |
 | Autonomy levels | complete | four, enforced at a single chokepoint |
 | Approvals with payload binding | complete | dual control, expiry, no self approval |

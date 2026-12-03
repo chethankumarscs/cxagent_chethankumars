@@ -76,6 +76,26 @@ change.
 - Every write declares a risk class so governance can gate it.
 - Treat everything you return as untrusted. It came from outside.
 
+## 4. Exposing this agent as an MCP server, the other direction
+
+`cxagent mcp-serve` speaks MCP over stdio (JSON-RPC 2.0, `initialize` /
+`tools/list` / `tools/call`), handing any MCP client the same 23 governed tools the
+runtime uses internally. Every call still goes through `ToolRunner.run`: RBAC,
+autonomy and audit apply exactly as they do to an internal agent call, so a tool the
+active autonomy level will not auto execute comes back as `isError: true` with the
+governance verdict, never a silent success.
+
+```bash
+cxagent mcp-serve
+```
+
+or in Docker, with stdin kept open so the protocol has somewhere to write:
+
+```bash
+docker build -f Dockerfile.mcp -t cxagent-mcp .
+docker run -i cxagent-mcp
+```
+
 ## The canonical account shape
 
 `account_id`, `name`, `segment`, `industry`, `region`, `arr`, `currency`,

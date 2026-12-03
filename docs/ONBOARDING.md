@@ -196,7 +196,7 @@ customers:
 
 ```bash
 cxagent doctor      # what is configured, what is reachable
-make check          # 100 tests plus 10 evaluation checks
+make check          # 110 tests plus 10 evaluation checks
 cxagent brief       # your first portfolio briefing
 cxagent serve       # API on :8000, then open web/mission-control.html
 ```

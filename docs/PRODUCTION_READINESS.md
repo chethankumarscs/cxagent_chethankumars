@@ -47,7 +47,7 @@ Work top to bottom. Anything unticked is a known risk you are accepting delibera
 - [ ] Log redaction verified by searching your logs for key prefixes
 
 ## Validation
-- [ ] `make check` passes: 100 tests and 10 evaluation checks
+- [ ] `make check` passes: 110 tests and 10 evaluation checks
 - [ ] Evaluation suite extended with cases from **your** data, not just the sample tenant
 - [ ] Health model backtested against accounts that actually churned
 - [ ] Renewal forecast compared against two quarters of real outcomes

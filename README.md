@@ -131,9 +131,10 @@ src/cxagent/
   governance/ autonomy, approvals, RBAC, PII, injection, audit, secrets
   tools/    registry with mandatory risk declaration, 23 built in tools
   integrations/ connector base, MCP client (2026-07-28), REST, local files
+  mcp/      MCP server: the same tool registry over stdio JSON-RPC (`cxagent mcp-serve`)
   execution/ governed runner, planner, scheduler, events
   agents/   orchestrator      api/  HTTP contract      eval/  evaluation harness
-web/        3 reference interfaces    db/  canonical schema       tests/  100 tests
+web/        3 reference interfaces    db/  canonical schema       tests/  110 tests
 ```
 
 ## Model portability
@@ -157,7 +158,7 @@ is structurally delimited and never treated as instruction.
 
 ## Status
 
-100 tests passing, 10 evaluation checks passing, offline, with no credentials. See
+110 tests passing, 10 evaluation checks passing, offline, with no credentials. See
 `docs/LIMITATIONS.md` for an honest account of what is production ready and what is not.
 
 ## Documentation

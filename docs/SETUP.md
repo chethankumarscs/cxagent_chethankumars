@@ -106,7 +106,7 @@ needs nothing at all.
 ## Verify
 
 ```bash
-make check     # 100 tests plus 10 evaluation checks
+make check     # 110 tests plus 10 evaluation checks
 ```
 
 ## Troubleshooting

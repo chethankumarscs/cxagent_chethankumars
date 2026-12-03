@@ -54,6 +54,7 @@ cx-agent-os/
     governance/             <- autonomy, approvals, RBAC, PII, injection, audit, secrets
     tools/                  <- tool registry and built in tools
     integrations/           <- connector base, concrete connectors, MCP client
+    mcp/                    <- MCP server: exposes the tool registry over stdio JSON-RPC
     execution/              <- planner, runner, scheduler, events, verification, cost
     agents/                 <- orchestrator and agent runtime
     api/                    <- HTTP contract
@@ -61,7 +62,7 @@ cx-agent-os/
   db/schema.sql             <- canonical relational schema
   web/                      <- 3 reference interfaces: Command Center, Mission Control, Simulator
   data/samples/             <- fictional sample tenant for demos and tests
-  tests/                    <- 100 tests, run offline with no API keys
+  tests/                    <- 110 tests, run offline with no API keys
   docs/                     <- architecture, setup, security, user guide, readiness
 ```
 
