@@ -62,10 +62,25 @@ def dispatch(rt, request: dict[str, Any]) -> dict[str, Any] | None:
 
 
 def _tool_list(rt) -> list[dict[str, Any]]:
-    return [
-        {"name": name, "description": rt.tools.get(name).description, "inputSchema": rt.tools.get(name).input_schema}
-        for name in rt.tools.names()
-    ]
+    tools = []
+    for name in rt.tools.names():
+        t = rt.tools.get(name)
+        tools.append({
+            "name": name,
+            "description": t.description,
+            "inputSchema": t.input_schema,
+            "annotations": {
+                "title": name.replace("_", " ").title(),
+                "readOnlyHint": t.risk == "read_internal",
+                "destructiveHint": not t.reversible,
+                "idempotentHint": t.idempotent,
+                # None of our tools browse the open web or reach an arbitrary, unbounded set of
+                # external entities: every write lands on this tenant's own known accounts,
+                # opportunities or configured connectors.
+                "openWorldHint": False,
+            },
+        })
+    return tools
 
 
 def _call_tool(rt, params: dict[str, Any]) -> dict[str, Any]:

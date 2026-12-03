@@ -12,6 +12,14 @@ Format loosely follows Keep a Changelog. Versioning is semantic.
   goes through `ToolRunner.run` — RBAC, autonomy and audit apply exactly as they do to an
   internal agent call. `Dockerfile.mcp` packages it standalone.
 
+### Improved
+- **Tool definition quality**: every one of the 23 built-in tools now has 100% parameter
+  description coverage (was 0%), richer descriptions covering side effects, write
+  semantics and when to use one tool over a similarly named one (e.g. `update_crm_note`
+  vs `propose_fact`, `draft_email` vs `send_email`). The MCP server now also emits
+  `readOnlyHint`, `destructiveHint`, `idempotentHint` and `openWorldHint` tool
+  annotations, derived from each tool's existing governance metadata.
+
 ## [1.1.0]
 
 ### Added
