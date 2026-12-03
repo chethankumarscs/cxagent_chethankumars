@@ -1,6 +1,7 @@
 # CX Agent OS
 
 [![CI](https://github.com/chethankumarscs/cxagent_chethankumars/actions/workflows/ci.yml/badge.svg)](https://github.com/chethankumarscs/cxagent_chethankumars/actions/workflows/ci.yml)
+[![CX Agent OS MCP server – quality and maintenance score on Glama](https://glama.ai/mcp/servers/chethankumarscs/cxagent_chethankumars/badges/score.svg)](https://glama.ai/mcp/servers/chethankumarscs/cxagent_chethankumars)
 
 **One framework. Any supported AI model. Any B2B business. Every customer lifecycle stage.**
 
