@@ -7,6 +7,25 @@
 By [Chethan Kumar S](https://chethankumar.in/) · Customer Success leader, coach and founder ·
 [chethankumar.in](https://chethankumar.in/) · [LinkedIn](https://www.linkedin.com/in/chethankumarscs/)
 
+<table>
+<tr>
+<td width="50%">
+
+**Command Center** — all five lifecycle stages, one engine
+<img src="docs/media/command-center-demo.gif" alt="CX Agent OS Command Center walking through presales, onboarding, support, expansion and retention stages">
+
+</td>
+<td width="50%">
+
+**Mission Control** — the 12-station operating workspace
+<img src="docs/media/mission-control-demo.gif" alt="CX Agent OS Mission Control running an automatic walkthrough of its lifecycle stations">
+
+</td>
+</tr>
+</table>
+
+Both interfaces run standalone off embedded sample data — no backend, no install. [Try them live](https://chethankumarscs.github.io/cxagent_chethankumars/command-center.html) *(once GitHub Pages is enabled)* or open `web/*.html` directly after cloning.
+
 An open framework for building intelligent B2B customer-facing agents across the **whole
 lifecycle, pre-sales to retention**, in **any industry**: a preconfigured, domain equipped
 digital colleague that understands your deals and customers, reasons about what matters,
