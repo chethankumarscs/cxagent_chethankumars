@@ -1,5 +1,7 @@
 # CX Agent OS
 
+[![CI](https://github.com/chethankumarscs/cxagent_chethankumars/actions/workflows/ci.yml/badge.svg)](https://github.com/chethankumarscs/cxagent_chethankumars/actions/workflows/ci.yml)
+
 **One framework. Any supported AI model. Any B2B business. Every customer lifecycle stage.**
 
 By [Chethan Kumar S](https://chethankumar.in/) · Customer Success leader, coach and founder ·
