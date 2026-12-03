@@ -24,7 +24,7 @@ By [Chethan Kumar S](https://chethankumar.in/) · Customer Success leader, coach
 </tr>
 </table>
 
-Both interfaces run standalone off embedded sample data — no backend, no install. [Try them live](https://chethankumarscs.github.io/cxagent_chethankumars/command-center.html) *(once GitHub Pages is enabled)* or open `web/*.html` directly after cloning.
+Both interfaces run standalone off embedded sample data — no backend, no install. Try them live: [Command Center](https://chethankumarscs.github.io/cxagent_chethankumars/web/command-center.html) · [Mission Control](https://chethankumarscs.github.io/cxagent_chethankumars/web/mission-control.html) · [Simulator](https://chethankumarscs.github.io/cxagent_chethankumars/web/simulator.html) — or open `web/*.html` directly after cloning.
 
 An open framework for building intelligent B2B customer-facing agents across the **whole
 lifecycle, pre-sales to retention**, in **any industry**: a preconfigured, domain equipped
