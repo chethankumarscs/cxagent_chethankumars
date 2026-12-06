@@ -71,7 +71,7 @@ model's weights in a form you can rely on, and none of it should be invented fre
 request.
 
 So this framework encodes that judgement explicitly, in files you can read, argue with and
-change: sixteen domain modules, eleven lifecycle playbooks, a rules engine whose every
+change: seventeen domain modules, thirteen lifecycle playbooks, a rules engine whose every
 signal states its evidence and its recommended play, and governance that decides what an
 agent may actually do rather than hoping a prompt holds. The model narrates. The judgement
 is written down.
